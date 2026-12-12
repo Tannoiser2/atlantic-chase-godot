@@ -25,9 +25,9 @@ var _target_zoom := 1.0
 ## Touch: due dita spostano la mappa, e allontanandole o avvicinandole si
 ## zooma. Con un dito solo il gesto resta al gioco (selezione e disegno della
 ## Traiettoria), altrimenti si trascinerebbe la mappa invece di tracciare.
-var _touches: Dictionary = {}          ## indice dito -> posizione
-var _pinch_distance: float = 0.0
-var _pinch_mid_prev: Vector2 = Vector2.ZERO
+## Dopo un gesto a due dita, il dito rimasto non sposta la mappa (e non diventa un clic)
+## finche' non si alzano tutte le dita: cosi' la mappa non salta quando si staccano.
+var tocco := ToccoMappa.new()
 
 
 func _ready() -> void:
@@ -35,14 +35,15 @@ func _ready() -> void:
 	set_process(true)
 
 
-## Vero mentre ci sono due o piu' dita sullo schermo.
+## Vero mentre ci sono due o piu' dita sullo schermo, e dopo un gesto a due dita
+## finche' non si alzano tutte (il dito rimasto non sposta e non clicca).
 ##
 ## Serve perche' Godot, per compatibilita', genera ANCHE eventi di mouse dal
 ## primo dito: senza questo controllo un pinch comincerebbe a disegnare una
 ## Traiettoria mentre si zooma. Chi gestisce il gioco lo interroga e ignora il
 ## mouse finche' e' vero.
 func multitouch_active() -> bool:
-	return _touches.size() >= 2
+	return tocco.attivo() and (tocco.tocchi.size() >= 2 or tocco._multiplo)
 
 
 func setup(p_map_size: Vector2) -> void:
@@ -59,23 +60,15 @@ func setup(p_map_size: Vector2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch:
-		var st := event as InputEventScreenTouch
-		if st.pressed:
-			_touches[st.index] = st.position
-		else:
-			_touches.erase(st.index)
-		_pinch_distance = 0.0
-		_pinch_mid_prev = Vector2.ZERO
-		if _touches.size() >= 2:
-			get_viewport().set_input_as_handled()
-		return
-
-	if event is InputEventScreenDrag:
-		var sd := event as InputEventScreenDrag
-		_touches[sd.index] = sd.position
-		if _touches.size() >= 2:
-			_handle_pinch(sd)
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		var g := tocco.evento(event)
+		if event is InputEventScreenDrag and g["dita"] >= 2:
+			# il punto della mappa sotto le dita resta sotto le dita
+			if g["zoom"] != 1.0:
+				_zoom_at(g["centro"] - g["sposta"], g["zoom"])
+			if g["sposta"] != Vector2.ZERO:
+				pan_pixels(g["sposta"])
+		if multitouch_active():
 			get_viewport().set_input_as_handled()
 		return
 
@@ -112,27 +105,6 @@ func _process(delta: float) -> void:
 	if absf(z - zoom.x) > 0.0001:
 		zoom = Vector2(z, z)
 		_clamp_position()
-
-
-## Due dita: la distanza fra loro comanda lo zoom, il loro punto medio comanda
-## lo spostamento. Sono i due gesti che ci si aspetta su uno schermo tattile.
-func _handle_pinch(_last: InputEventScreenDrag) -> void:
-	var pts: Array = _touches.values()
-	var a: Vector2 = pts[0]
-	var b: Vector2 = pts[1]
-	var dist := a.distance_to(b)
-	var mid := (a + b) * 0.5
-	if _pinch_distance > 0.0 and dist > 1.0:
-		var factor := dist / _pinch_distance
-		if absf(factor - 1.0) > 0.005:
-			_zoom_at(mid, factor)
-	_pinch_distance = dist
-	# lo spostamento del punto medio muove la mappa
-	if _pinch_mid_prev != Vector2.ZERO:
-		user_moved = true
-		position -= (mid - _pinch_mid_prev) / zoom.x
-		_clamp_position()
-	_pinch_mid_prev = mid
 
 
 ## Zoom mantenendo fermo il punto sotto il cursore: senza questo, zoomare su un
