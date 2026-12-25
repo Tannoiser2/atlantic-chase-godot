@@ -205,7 +205,6 @@
    "slot": 1,
    "name": "RN Tan-1",
    "ships": [
-    "Aurora",
     "Edinburgh",
     "Southampton"
    ],
@@ -265,37 +264,37 @@
      },
      {
       "q": 7,
-      "r": 3,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 8,
       "r": 2,
       "info": false,
       "contact": false
      },
      {
-      "q": 9,
+      "q": 8,
       "r": 1,
       "info": false,
       "contact": false
      },
      {
-      "q": 10,
+      "q": 9,
       "r": 0,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 10,
+      "r": -1,
       "info": false,
       "contact": false
      },
      {
       "q": 11,
-      "r": 0,
+      "r": -1,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": -1,
+      "r": -2,
       "info": false,
       "contact": false
      },
@@ -343,5 +342,32 @@
   "victory": "Quando lo scenario termina,\nregistrate i Punti Vittoria (VP)\ndi ciascun giocatore. Il\ngiocatore che ha più VP vince,\ned in caso di pareggio, vince il",
   "historical": "I due incrociatori da battaglia tedeschi fecero una sortita, ma con ordini di non causare uno scontro generale, fu solo un\nallenamento. Affondarono un mercantile armato che navigava da solo, ma non riuscirono mai ad uscire nell’Atlantico. Nel\nfrattempo la Graf Spee, che necessitava della revisione dei motori e temendo la cattura, non riuscì mai a passare il\nblocco. Si rifornì in mare e si diresse ancora verso sud. Settimane dopo, alla fine di questo scenario, gli incrociatori\nbritannici la avrebbero costretta alla battaglia del River Plate in Sud America, dove venne autoaffondata (vedere scenari\nMS1 ed MS2)."
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "commanders": [
+  "Raeder"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder (p.7).",
+  "RN Tan-1 e' Edinburgh e Southampton: l'Aurora e' tolta dall'errata 1 del fascicolo ('that TF has two CAs in it'). L'illustrazione di p.8 scrive ancora 'Scapa Flow 3 CA'.",
+  "Rotta Halifax-Portsmouth (pp.7-8, 12 segmenti): il fascicolo la disegna a cavallo di due pagine e la piega nasconde due esagoni, fra (8,1) e (11,-1). Qui sono (9,0) e (10,-1): una scelta dichiarata, non una lettura."
+ ],
+ "setup_options": [
+  {
+   "kind": "tf",
+   "name": "RN Brown-1",
+   "side": 1,
+   "label": "RN Brown-1 (2 CA)",
+   "hexes": [
+    [
+     13,
+     -7
+    ],
+    [
+     16,
+     -6
+    ]
+   ],
+   "page": "p.8: 'This TF may set-up in either hex, but not both hexes'"
+  }
+ ]
 }

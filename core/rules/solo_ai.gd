@@ -106,6 +106,9 @@ static func execute_code(code: String, state: GameState, graph: MapGraph,
 static func enforce_scenario_end(state: GameState) -> bool:
 	if state.solo_ended:
 		return false
+	# Op1 finisce per regole sue (cattura, confisca, Provocazione): p.4.
+	if Homecoming.check_end(state):
+		return true
 	var conditions: Dictionary = state.solo_end_conditions
 	for rule_v: Variant in conditions.get("any", []):
 		var rule: Dictionary = rule_v

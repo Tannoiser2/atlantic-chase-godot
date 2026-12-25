@@ -203,11 +203,11 @@
   "La Zona di Sicurezza USA e' una regola OPZIONALE, che i giocatori adottano di comune accordo; ed e' un premio che si ripete. Il motore non la assegna da solo: resta nell'elenco da spuntare a mano."
  ],
  "end_conditions": {
-  "_source": "AC_TwoPlayer_Book_EN.pdf p.8, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.7, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
   "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
   "any": [
    {
-    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.8).",
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.7).",
     "all": [
      {
       "kind": "no_task_forces",

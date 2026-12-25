@@ -7,8 +7,49 @@
   "RN Reinforcement B": "Gibilterra",
   "KM Reinforcement A": "Kiel"
  },
+ "reinforcement_leaders": {
+  "RN Reinforcement B": "Somerville"
+ },
+ "reinforcement_costs": {
+  "KM Reinforcement A": {
+   "side": "ROYAL_NAVY",
+   "points": 1,
+   "page": "p.38"
+  }
+ },
  "rules": {
   "completion_mandatory": true
+ },
+ "escort_pool": {
+  "page": "p.35",
+  "max": 4,
+  "rows": [
+   {
+    "min": -9,
+    "max": 1,
+    "who": "NONE",
+    "count": 0
+   },
+   {
+    "min": 2,
+    "max": 4,
+    "who": "ROYAL_NAVY",
+    "count": 1
+   },
+   {
+    "min": 5,
+    "max": 6,
+    "who": "ROYAL_NAVY",
+    "count": 1,
+    "up_to": 2
+   }
+  ],
+  "modifiers": {
+   "dispersed": -1,
+   "destination": {
+    "Archangel": -1
+   }
+  }
  },
  "port_control": {
   "FR": "KRIEGSMARINE",
@@ -197,11 +238,11 @@
   "Il Tirpitz e' l'unica nave tedesca che vale davvero: 3 danneggiata, 7 affondata, contro 1/3 di un incrociatore pesante."
  ],
  "end_conditions": {
-  "_source": "AC_TwoPlayer_Book_EN.pdf p.36, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.35, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
   "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
   "any": [
    {
-    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.36).",
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.35).",
     "all": [
      {
       "kind": "no_task_forces",

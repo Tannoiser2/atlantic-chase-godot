@@ -492,6 +492,9 @@ func _draw_stealth_and_bases() -> void:
 		graph.inradius * 0.62, graph.inradius * 1.05)
 	var items: Array = []
 	for sf in state.stealth_forces:
+		# una forza nella Casella U-Boat non e' sulla mappa
+		if Stealth.in_box(sf):
+			continue
 		var key := "%d:%d" % [_counter_side(int(sf.get("side", 0))),
 			int(sf.get("kind", 2))]
 		if STEALTH_COUNTERS.has(key):

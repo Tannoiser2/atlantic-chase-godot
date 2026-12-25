@@ -244,13 +244,13 @@
      },
      {
       "q": 11,
-      "r": -2,
+      "r": -1,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": -3,
+      "r": -2,
       "info": false,
       "contact": false
      },
@@ -410,13 +410,13 @@
      },
      {
       "q": 11,
-      "r": -2,
+      "r": -1,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": -3,
+      "r": -2,
       "info": false,
       "contact": false
      },
@@ -459,5 +459,59 @@
   "historical": "Attaccata dall’aria e dalle profondità dei mari, la linea vitale britannica alle proprie colonie ed alleati era logorata al punto\ndi rottura. Questa sortita da parte di due incrociatori da battaglia portò all’affondamento di oltre 100.000 tonnellate di\nnaviglio, logorando ancora di più le risorse britanniche. Questi incrociatori da battaglia lasciarono il porto il 23 gennaio,\npassando vicino al Naiad, ma cambiando poi rotta attraverso lo Stretto di Danimarca. Rifornendosi in mare, razziarono\nl’Atlantico per molte settimane, fuggendo infine a Brest il 22 marzo. L’Operazione Berlino fu il punto più alto della flotta di\nsuperficie tedesca."
  },
  "initiative_label": "KRIEGSMARINE",
- "weather_label": "GOOD"
+ "weather_label": "GOOD",
+ "commanders": [
+  "Raeder"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder (p.18).",
+  "Rotta New York-Clyde/Liverpool e Halifax-Clyde/Liverpool (pp.15-16, 12 e 11 segmenti): il fascicolo la disegna a cavallo di due pagine e la piega nasconde due esagoni, fra (8,1) e (11,-1). Qui sono (9,0) e (10,-1): una scelta dichiarata, non una lettura."
+ ],
+ "stealth_forces": [
+  {
+   "side": 1,
+   "kind": 0,
+   "q": 15,
+   "r": -6,
+   "note": "Mine britanniche in (15,-6), lette sull'illustrazione di p.16"
+  },
+  {
+   "side": 0,
+   "kind": 2,
+   "box": true,
+   "q": -9999,
+   "r": -9999,
+   "note": "Forza U-Boat nella Casella U-Boat (p.15)"
+  }
+ ],
+ "air_base_markers": [
+  {
+   "side": 0,
+   "q": 17,
+   "r": -8,
+   "note": "Base Aerea tedesca: 'Trondheim or Narvik, German player chooses' (p.16). Parte a Trondheim; la vista chiede la scelta all'inizio."
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "air_base",
+   "side": 0,
+   "label": "Base Aerea tedesca",
+   "hexes": [
+    [
+     17,
+     -8
+    ],
+    [
+     17,
+     -9
+    ]
+   ],
+   "names": [
+    "Trondheim",
+    "Narvik"
+   ],
+   "page": "p.16"
+  }
+ ]
 }

@@ -330,9 +330,13 @@ func _has_available_reinforcements() -> bool:
 		# perche' non sa dove metterlo.
 		if not group.begins_with(prefix):
 			continue
-		if not ports.has(group) and not routes.has(group):
+		if scenario.optional_groups().has(group):
 			continue
-		if not (scenario.reinforcements[k_v] as Array).is_empty():
+		var group_ships: Array = scenario.reinforcements[k_v]
+		if not ports.has(group) and not routes.has(group) \
+				and not Reorganize.is_uboat_group(group_ships):
+			continue
+		if not group_ships.is_empty():
 			return true
 	return false
 
@@ -662,21 +666,26 @@ func _player_reinforce() -> bool:
 		var ships: Array = scenario.reinforcements[k_v]
 		if ships.is_empty():
 			continue
+		# Un Gruppo legato a una variante entra solo per accordo fra i
+		# giocatori: una policy non si accorda con nessuno.
+		if scenario.optional_groups().has(group):
+			continue
 		var port_name := String(ports.get(group, ""))
 		var destination := ""
-		if port_name == "":
+		var uboats := Reorganize.is_uboat_group(ships)
+		if port_name == "" and not uboats:
 			# Un Gruppo puo' non avere un porto FISSO e averlo invece tirato:
 			# succede solo col Gruppo A di A1 (p.59), che determina col dado
 			# sia il porto di partenza sia quello di destinazione.
 			var route := _rolled_reinforcement_route(group)
 			port_name = String(route.get("from", ""))
 			destination = String(route.get("to", ""))
-		if port_name == "":
+		if port_name == "" and not uboats:
 			_line("GIOCATORE (policy harness): il Gruppo %s non ha un porto "
 				% group + "trascritto; non viene fatto entrare.")
 			continue
-		var port := graph.port_hex(port_name)
-		if port == Vector2i.MAX:
+		var port := graph.port_hex(port_name) if not uboats else Vector2i.MAX
+		if port == Vector2i.MAX and not uboats:
 			_line("GIOCATORE (policy harness): il porto %s del Gruppo %s non e' "
 				% [port_name, group] + "nel grafo calibrato.")
 			continue
@@ -690,10 +699,10 @@ func _player_reinforce() -> bool:
 		for line_v: Variant in r["log"]:
 			_line("GIOCATORE   " + String(line_v))
 		if bool(r["success"]):
-			var leaders := scenario.reinforcement_leaders()
 			var new_tf: TaskForce = r.get("tf", null)
-			if leaders.has(group) and new_tf != null:
-				new_tf.leader = String(leaders[group])
+			for entry_line in Reorganize.apply_group_entry(state, scenario,
+					group, new_tf):
+				_line("GIOCATORE   " + entry_line)
 			# Una rotta tirata porta anche la destinazione: senza, il Convoglio
 			# entrerebbe senza sapere dove deve andare, e il Completamento non
 			# potrebbe mai riuscire.
@@ -1595,6 +1604,18 @@ func _run_battle(kind_result: int, active: TaskForce, target: TaskForce,
 		kind = BattleState.Kind.SURPRISE
 	elif kind_result == Results.Battle.LIMITED:
 		kind = BattleState.Kind.LIMITED
+	# Op1 (p.3): prima della guerra il risultato che apre la Battaglia e'
+	# ignorato, salvo provocarla.
+	if not Homecoming.before_battle(state, target):
+		for news_v: Variant in Homecoming.take_news(state):
+			_line("   " + String(news_v))
+		_seek_initiative("Battaglia")
+		return
+	# La Riserva di Scorta: il Convoglio che entra in Battaglia per la prima
+	# volta, da solo, tira sulla Tabella (fascicolo due giocatori p.15).
+	for escort_line in EscortPool.resolve_by_policy(state, scenario.escort_pool(),
+			active, target, graph):
+		_line("   " + escort_line)
 	var bs := BattleState.new(kind, state.weather_at(hex))
 	bs.advanced = state.advanced_battle
 	bs.remove_evasive_on_exit = OptionalRules.enabled(state, "battle_removes_evasive")

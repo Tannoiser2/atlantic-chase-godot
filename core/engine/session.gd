@@ -30,6 +30,12 @@ static var computer_side: int = -1
 ## Salvataggio da riprendere appena la scena di gioco e' pronta, o "".
 static var resume_path: String = ""
 
+## Le scelte di schieramento che il fascicolo lascia al giocatore (una Task
+## Force in uno di due esagoni, la Base Aerea a Trondheim o a Narvik) si
+## chiedono all'inizio. Una prova automatica che non le riguarda le spegne: lo
+## scenario parte allora con la prima alternativa stampata.
+static var ask_setup_choices: bool = true
+
 
 static func start(p_scenario_id: String, p_seed: int = 0) -> void:
 	scenario_id = p_scenario_id

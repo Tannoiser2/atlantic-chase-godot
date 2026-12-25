@@ -32,7 +32,19 @@ func _expect(cond: bool, what: String) -> void:
 func _process(_delta: float) -> bool:
 	_f += 1
 	match _f:
+		8:
+			# Rheinubung lascia al tedesco la Base Aerea a Trondheim o a Narvik
+			# (p.20): la prima domanda della partita e' quella, ed e' del
+			# giocatore perche' il computer qui ha la Royal Navy.
+			_expect(_root._status_choice_active
+				and String(_root._status_choice_title.text).begins_with("Schieramento"),
+				"all'inizio chiede al tedesco dove mettere la Base Aerea")
+			if _root._status_choice_active:
+				_root._complete_status_choice(1)
 		15:
+			_expect(AirBase.at(_root.state, Vector2i(17, -9), TaskForce.Side.KRIEGSMARINE)
+				and not AirBase.at(_root.state, Vector2i(17, -8), TaskForce.Side.KRIEGSMARINE),
+				"scelta Narvik, la Base Aerea e' a Narvik e non piu' a Trondheim")
 			var st: GameState = _root.state
 			_expect(st.computer_side == TaskForce.Side.ROYAL_NAVY,
 				"il computer gioca la Royal Navy")
@@ -49,6 +61,13 @@ func _process(_delta: float) -> bool:
 			_expect(back.computer_side == TaskForce.Side.ROYAL_NAVY,
 				"la scelta del computer sopravvive al salvataggio")
 			_root._declare_action("PASS")
+		22:
+			# Rheinubung ha Raeder (p.22): Passare chiede se e' un Passare Tutto
+			_expect(_root._status_choice_active
+				and String(_root._status_choice_title.text) == "Passare",
+				"con Raeder in gioco, Passare offre il Passare Tutto")
+			if _root._status_choice_active:
+				_root._complete_status_choice(0)
 		30:
 			_expect(_root.state.initiative == TaskForce.Side.ROYAL_NAVY,
 				"dopo Passare l'Iniziativa e' del computer")

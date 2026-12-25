@@ -399,6 +399,9 @@ func resolve(dec: Declaration, state: GameState) -> Dictionary:
 	if err != "":
 		out["error"] = err
 		return out
+	# Op1 (p.3): un Ingaggio britannico puo' provocare la guerra.
+	if dec.action_key == "ENGAGE":
+		Homecoming.on_engage_declared(state, dec.acting_side(), dec.target_hex)
 
 	# Modificatori Comuni (RB pp.45-47). Si calcolano prima dell'Interruzione
 	# perche' dipendono solo dalle designazioni; il segnalino Manovre Evasive

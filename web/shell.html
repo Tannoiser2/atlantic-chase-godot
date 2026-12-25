@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1a26">
+<title>Atlantic Chase</title>
+<style>
+@font-face { font-family: 'Stencil'; src: url('font/StardosStencil-Bold.ttf'); }
+@font-face { font-family: 'Barlow'; src: url('font/Barlow-Medium.ttf'); }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #e8eef4; background: #0d1a26; overflow: hidden; touch-action: none; font-family: 'Barlow', sans-serif; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas:focus { outline: none; }
+#avvio { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: radial-gradient(circle at 50% 35%, #1c3a52, #0d1a26 75%); z-index: 10; text-align: center; padding: 20px; }
+#avvio h1 { font-family: 'Stencil', serif; font-size: min(96px, 13vw); color: #e8b64c; margin: 0; letter-spacing: 3px; }
+#avvio .sotto { font-size: 22px; color: #9db0bf; margin: 0; min-width: 260px; }
+#stato { color: #e8b64c; font-size: 22px; min-height: 30px; min-width: 260px; }
+#stato progress { width: 360px; height: 18px; max-width: 80vw; }
+#versione { position: fixed; right: 8px; bottom: 6px; color: #5d7286; font-size: 13px; z-index: 11; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Il tuo browser non supporta i canvas.</canvas>
+<div id="avvio">
+  <h1>ATLANTIC CHASE</h1>
+  <p class="sotto">La Kriegsmarine contro la Home Fleet, 1939-1942</p>
+  <div id="stato"></div>
+</div>
+<div id="versione">versione __VERSIONE__</div>
+<script src="$GODOT_URL?v=__VERSIONE__"></script>
+<script type="module">
+// Il ponte di rete non deve poter fermare il gioco: se non si carica, si gioca
+// senza rete e la pagina lo scrive nella console.
+import('./js/ponte.js?v=__VERSIONE__').catch((e) => console.warn('rete non disponibile', e));
+
+const GODOT_CONFIG = $GODOT_CONFIG;
+// ogni pubblicazione ha il suo numero: il browser non riusa la versione vecchia del gioco
+const VERSIONE = '__VERSIONE__';
+GODOT_CONFIG.mainPack = (GODOT_CONFIG.mainPack || 'index.pck') + '?v=' + VERSIONE;
+const engine = new Engine(GODOT_CONFIG);
+const stato = document.getElementById('stato');
+
+async function schermoAcceso() {
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ }
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ } }
+  });
+}
+
+async function parti() {
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) {
+    stato.textContent = 'Questo browser non riesce ad aprire il gioco: ' + missing.join(', ');
+    return;
+  }
+  stato.innerHTML = 'Carico il gioco... <progress id="pr"></progress>';
+  const pr = document.getElementById('pr');
+  try {
+    await engine.startGame({
+      onProgress(cur, tot) { if (cur > 0 && tot > 0) { pr.value = cur; pr.max = tot; } },
+    });
+    document.getElementById('avvio').remove();
+    document.getElementById('versione').remove();
+  } catch (e) {
+    console.error(e);
+    stato.textContent = 'Errore: ' + (e?.message || e);
+  }
+}
+// si parte subito; lo schermo acceso si sblocca al primo tocco
+document.addEventListener('pointerdown', schermoAcceso, { once: true, capture: true });
+document.addEventListener('keydown', schermoAcceso, { once: true, capture: true });
+parti();
+</script>
+</body>
+</html>

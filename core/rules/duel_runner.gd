@@ -56,6 +56,10 @@ func load_scenario(scenario_id: String, p_seed: int) -> bool:
 	state.configure_port_info_triggers(port_control)
 	victory = Victory.from_scenario(scenario)
 	vp_tracker = VictoryTracker.new(victory, state)
+	# All'inizio il britannico mette da parte la Riserva di Scorta.
+	var reserve := EscortPool.fill_by_policy(state, scenario.escort_pool())
+	if not reserve.is_empty():
+		_line("Riserva di Scorta (policy): %s." % ", ".join(reserve))
 	if state.task_forces.is_empty():
 		load_error = "lo scenario '%s' non ha Task Force schierate" % scenario_id
 		return false
@@ -120,6 +124,7 @@ func run(max_turns: int = MAX_TURNS) -> Dictionary:
 		var before := _progress_signature()
 		_act_as(state.initiative)
 		var signature := _progress_signature()
+		_flush_scenario_news()
 		# L'impronta del tabellone SENZA l'Iniziativa: due parti che si
 		# passano la mano a vicenda cambiano l'Iniziativa a ogni turno, e
 		# sembrerebbero in movimento per sempre.
@@ -273,6 +278,13 @@ func _run_player_step(step: String) -> bool:
 			and step == "attack":
 		return false
 	return super(step)
+
+
+## Le righe che Op1 ha da dire (guerra dichiarata, Provocazione) entrano nel
+## registro a ogni turno.
+func _flush_scenario_news() -> void:
+	for news_v: Variant in Homecoming.take_news(state):
+		_line("   " + String(news_v))
 
 
 func _player_goal(tf: TaskForce) -> Vector2i:

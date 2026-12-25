@@ -41,7 +41,8 @@ const EXPECTED := {
 	"res://tests/unit/test_ms12.gd": 58,
 	"res://tests/unit/test_common_modifiers.gd": 203,
 	"res://tests/unit/test_map_zones.gd": 98,
-	"res://tests/unit/test_duel.gd": 462,
+	"res://tests/unit/test_duel.gd": 664,
+	"res://tests/unit/test_net.gd": 35,
 }
 
 const SUITES := [
@@ -69,6 +70,7 @@ const SUITES := [
 	"res://tests/unit/test_common_modifiers.gd",
 	"res://tests/unit/test_map_zones.gd",
 	"res://tests/unit/test_duel.gd",
+	"res://tests/unit/test_net.gd",
 ]
 
 

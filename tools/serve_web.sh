@@ -12,8 +12,8 @@ cd "$(dirname "$0")/.."
 PORT="${1:-8777}"
 
 echo "== export =="
-mkdir -p build/web
-godot --headless --path . --export-release "Web" build/web/index.html >/dev/null 2>&1
+# costruisci_web.sh copia accanto all'export anche il ponte di rete (web/js)
+sh tools/costruisci_web.sh godot >/dev/null 2>&1
 du -sh build/web | awk '{print "  build/web: " $1}'
 
 IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "")

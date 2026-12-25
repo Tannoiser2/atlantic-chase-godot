@@ -14,6 +14,8 @@ var _failed := false
 
 func _initialize() -> void:
 	Session.scenario_id = "Op5 Rheinubung"
+	# la domanda sulla Base Aerea tedesca non e' materia di questa prova
+	Session.ask_setup_choices = false
 	_root = (load("res://ui/main.tscn") as PackedScene).instantiate()
 	root.add_child(_root)
 

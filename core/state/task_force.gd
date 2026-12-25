@@ -162,6 +162,13 @@ static func from_dict(d: Dictionary) -> TaskForce:
 			ss.append(from_roster if from_roster != null else Ship.new(String(s_v)))
 		else:
 			ss.append(Ship.from_variant(s_v))
+	# Navi che il fascicolo schiera gia' Danneggiate (Op8 p.31: "Murmansk CA
+	# (Damaged)"). Lo scenario le elenca per nome; in un salvataggio lo stato
+	# sta gia' dentro la nave e questa lista non c'e'.
+	for name_v: Variant in d.get("damaged_ships", []):
+		for sh in ss:
+			if sh.name == String(name_v) and not sh.damaged:
+				sh.apply_damage()
 	tf.ships = ss
 	tf.speed = int(d.get("speed", TimeLapse.Speed.MEDIUM))
 	# `unidentified` va letto PRIMA di ricalcolare la velocita': e' proprio

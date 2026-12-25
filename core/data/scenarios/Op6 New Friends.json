@@ -384,5 +384,58 @@
   "victory": "Quando termina lo scenario, calcolate i Punti Vittoria (VP) di\nciascun giocatore. Il giocatore che ha più VP vince. In caso di",
   "historical": "I primi quattro convogli P.Q. riuscirono a trasportare rifornimenti all’Unione Sovietica con relativamente scarsa interferenza. Il timore\ndell’ammiraglio Tovey, che il Tirpitz avrebbe sfidato i convogli, non si materializzò mai, cosa che fu un sollievo in quanto aveva\ndovuto trasferire molte corazzate ed incrociatori nella baia di bengala e nel perimetro del Pacifico Meridionale, in quanto le tensioni\ntra la Gran Bretagna e l’Impero del Giappone stavano incrementando. Per la seconda settimana di dicembre, questi due precedenti\nalleati sarebbero entrati in guerra."
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "commanders": [
+  "Raeder"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder (p.26)."
+ ],
+ "stealth_forces": [
+  {
+   "side": 1,
+   "kind": 0,
+   "q": 15,
+   "r": -6,
+   "note": "Mine britanniche in (15,-6), lette sull'illustrazione di p.24"
+  },
+  {
+   "side": 0,
+   "kind": 2,
+   "box": true,
+   "q": -9999,
+   "r": -9999,
+   "note": "Forza U-Boat nella Casella U-Boat (p.23)"
+  }
+ ],
+ "air_base_markers": [
+  {
+   "side": 0,
+   "q": 17,
+   "r": -8,
+   "note": "Base Aerea tedesca: 'Trondheim or Narvik, German player chooses' (p.24). Parte a Trondheim; la vista chiede la scelta all'inizio."
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "air_base",
+   "side": 0,
+   "label": "Base Aerea tedesca",
+   "hexes": [
+    [
+     17,
+     -8
+    ],
+    [
+     17,
+     -9
+    ]
+   ],
+   "names": [
+    "Trondheim",
+    "Narvik"
+   ],
+   "page": "p.24"
+  }
+ ]
 }

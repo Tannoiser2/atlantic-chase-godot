@@ -10,6 +10,63 @@ Questo e' il backlog autorevole. `STATO.md` contiene anche una lunga cronologia:
 utile per capire le decisioni, ma le sue vecchie sezioni "Cosa manca" non devono
 riaprire lavori gia' chiusi.
 
+## Quinta passata (2026-12): gli operativi dal fascicolo, e la rete
+
+FATTO:
+
+- **Schieramento dei nove operativi riletto sul fascicolo stampato**
+  (`tools/fix_operational_setups.py`, pagine citate nello strumento e nelle
+  `setup_notes` di ogni scenario). Trovato e corretto:
+  - Op8 era la copia di Op7 nel salvataggio VASSAL: ritrascritto per intero
+    dalle pp.31-34;
+  - navi sbagliate in Op1 (Suffolk, non un secondo Norfolk), Op2 (Aurora tolta
+    dall'errata 1), Op9 (Norfolk, non Newcastle);
+  - tutte le rotte atlantiche e artiche dei Convogli, che nel modulo erano
+    piazzate a occhio; in Op9 il Convoglio artico va ad Archangel, 12 segmenti;
+  - Comandanti di parte (Raeder da Op2, Pound in Op3 e Op8), Somerville in Op7
+    e nei Gruppi di Rinforzo di Op4, Op5, Op6 e Op9;
+  - forze Furtive (Mine britanniche, Sottomarino di Op3, forze U-Boat), Base
+    Aerea tedesca, Meteo Cattivo e Conto a 2 in Op3, il CA danneggiato di Op8.
+- **Op1 Homecoming**: guerra non dichiarata, Verifica Meteo, Provocazione Caso
+  1 e Caso 2, cattura e confisca del Bremen, "Bremen alone", fine ed esito
+  (`core/rules/homecoming.gd`).
+- **Riserva di Scorta** (Op4-Op9), con le sei Tabelle diverse.
+- **Casella U-Boat**, Gruppi di Rinforzo che sono una forza U-Boat, costo in VP
+  dei Gruppi (Op5 variante Jutland, Op6, Op9), Gruppi facoltativi.
+- **Scelte di schieramento** chieste al giocatore: Task Force in uno di due
+  esagoni (Op2, Op3), Base Aerea a Trondheim o Narvik (Op4-Op9).
+- **Gruppi di Rinforzo entrati nel salvataggio**: prima una partita ricaricata
+  li riaveva tutti, e un Annulla li perdeva.
+- **Partita in rete** su Firebase: vedi `CLAUDE.md`, "Partita in rete".
+
+BUCHI DICHIARATI:
+
+- **Firebase non e' provato**: da qui non si raggiunge. Provati il protocollo
+  (due schermi nello stesso processo) e la pagina con `?rete=locale`. Le regole
+  comuni del database devono accettare la radice `atlanticchase/rooms` con i
+  campi usati dagli altri giochi (`host`, `created`, `status`, `seats`, `game`).
+- **Rete, limiti**: la Battaglia sta sullo schermo di chi l'ha aperta; delle
+  scelte dell'Inattivo viaggiano solo Sottrarre/Manovre Evasive e la Riserva di
+  Scorta.
+- **La piega del fascicolo**: due esagoni di ogni rotta atlantica, fra (8,1) e
+  (11,-1), non sono stampati. Scelti (9,0) e (10,-1).
+- **Op8, rotta St. John's-Clyde/Liverpool**: scritta "9 segments", disegnata
+  con dieci pedine. Qui dieci.
+- **Pedine "any"**: restano le navi scelte dal modulo VASSAL, non si chiede.
+- **Op8**: la forza U-Boat puo' partire in mappa su un segmento britannico
+  invece che nella Casella; la scelta non e' offerta.
+- **Op3**: Mine dentro la Task Force del Convoglio, segnalino Base Aerea
+  portato dal Convoglio tedesco, Tabelle Operation R4 e Operation Weser: a mano.
+- **Op1**: la confisca non ha un vincitore stampato.
+- **Op2**: USA Security Line (regola opzionale di p.8), "German BCs may only
+  Complete in Wilhelmshaven or Kiel".
+- **Op5**: variante francese (p.20).
+- Linea Artica: i due esagoni dubbi (10,-4) e (21,-14).
+- Attacco Aereo a due esagoni non in linea; bot solitario senza Comandanti;
+  Forbes e Marschall; Somerville dal lato Bersaglio.
+- Il computer che gioca il britannico riempie la Riserva di Scorta con una
+  policy sua (incrociatori dalle Task Force piu' numerose).
+
 ## Quarta passata (2026-12): la fine degli operativi
 
 FATTO:
@@ -32,7 +89,7 @@ FATTO:
   E' una scelta sola per tutto il turno del computer: la regola la concede
   caso per caso. Le Battaglie aperte dal computer si risolvono da sole.
 
-BUCHI DICHIARATI:
+BUCHI DICHIARATI (i primi tre sono CHIUSI dalla quinta passata, qui sopra):
 
 - **Op8 Cat and Mouse: lo schieramento nei dati NON e' quello del fascicolo
   stampato (2020, pp.32-34).** I dati vengono dal salvataggio VASSAL v2.1 e

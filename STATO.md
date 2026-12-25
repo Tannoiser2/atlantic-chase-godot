@@ -1,7 +1,13 @@
 # Stato del lavoro
 
 Riferimento: `PIANO_GODOT.md` nella cartella superiore.
-Tutti i test passano: **4659 verifiche, 24 suite, headless.**
+Tutti i test passano: **4896 verifiche, 25 suite, headless.**
+
+**Quinta passata, 2026-12**: schieramento dei nove operativi riletto sul
+fascicolo (Op8 per intero), Op1 con le sue regole speciali, Riserva di Scorta,
+Casella U-Boat, costi e Comandanti dei Gruppi di Rinforzo, scelte di
+schieramento, Gruppi entrati salvati, partita in rete su Firebase. Dettaglio in
+testa a `TODO_REVISIONE.md`.
 
 **Quarta passata, 2026-12**: fine stampata di Op2-Op9 come dato, clausola
 "tre Convogli Completati" con l'obbligo di Completare, 19 Task Force riportate
