@@ -43,7 +43,7 @@
    "name": "RN Brown-1",
    "ships": [
     "Berwick",
-    "Norfolk"
+    "Suffolk"
    ],
    "leader": "",
    "speed": 2,
@@ -126,5 +126,11 @@
   "victory": "Se il Bremen complete a Kiel, Wilhelmshaven, o Murmansk (e non viene confiscata in quest’ultimo porto), il Tedesco\nvince. Se il britannico cattura il Bremen, vince. Se il britannico provoca la guerra o vince il britannico (Provocazione,\nCaso 1), o vince il tedesco (Provocazione, Caso 2). Infine, se una nave tedesca viene danneggiata o affondata, il\nbritannico vince indipendentemente dal destino del Bremen (questo è possibile solo dopo che è stata dichiarata guerra).\n\n\f\n\nRitorno a Casa: Navi Britanniche\n\n\f\n\nRitorno a Casa: Navi Tedesche\n\nQuesto è un buon scenario per imparare le regole. Dal momento che limita le Battaglie e gli Attacchi Aerei, e le decisioni\nsono limitate considerata la situazione peculiare ma interessante e la limitatezza delle forze disponibili, un giocatore\nesperto può usare questo scenario per insegnare il gioco ad un novellino.",
   "historical": "Storicamente, il Bremen fu quasi raggiunto dagli incrociatori britannici, ma il capitano tedesco cambiò rotta verso nord,\ntrovando infine un porto sicuro a Murmansk. Presto sarebbe partito verso sud all’inizio della guerra, prendendo parte a\nvarie operazioni come trasporto truppe e nave ospedale."
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "setup_notes": [
+  "RN Brown-1 e' Berwick e Suffolk (p.5): il modulo VASSAL aveva Norfolk, che e' gia' in RN Brown-0."
+ ],
+ "solo_counters": {
+  "op1": true
+ }
 }

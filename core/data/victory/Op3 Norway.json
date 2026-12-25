@@ -244,5 +244,46 @@
   "Le mine sono tre righe che si escludono a vicenda (3, 1 oppure -1) e il -1 e' un punto TOLTO al britannico: non aver minato costa. Il motore non sa dove sono i campi minati ne' quando sono stati posati, quindi le tre righe restano da spuntare a mano - una sola delle tre.",
   "I Colpi sui convogli filtrano il proprietario: qui il britannico guadagna colpendo convogli TEDESCHI (il traffico del ferro) e il tedesco colpendo quelli britannici.",
   "Il fascicolo aggiunge una nota amara sul 'vincere che cosa': se una parte ha eseguito piu' Completamenti riusciti in Norvegia dell'avversario, quella parte ha vinto la Norvegia."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.11, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "The scenario ends when a third British Convoy performs a successful Completion action, or when the Germans perform three successful Completion actions in Norway. It also ends when the Germans no longer have a Task Force in play (all ships are sunk or Completed).",
+  "_ports": "I porti norvegesi della Mappa Operazionale sono i tre col campo nation = NO in core/data/map_graph.json.",
+  "any": [
+   {
+    "reason": "Un terzo Convoglio britannico ha Completato (p.11).",
+    "all": [
+     {
+      "kind": "convoys_completed_by",
+      "side": "ROYAL_NAVY",
+      "value": 3
+     }
+    ]
+   },
+   {
+    "reason": "La Kriegsmarine ha Completato tre volte in Norvegia (p.11).",
+    "all": [
+     {
+      "kind": "completions_at_ports",
+      "side": "KRIEGSMARINE",
+      "ports": [
+       "Narvik",
+       "Trondheim",
+       "Bergen"
+      ],
+      "value": 3
+     }
+    ]
+   },
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.11).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

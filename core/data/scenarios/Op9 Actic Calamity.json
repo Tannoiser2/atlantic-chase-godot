@@ -13,6 +13,9 @@
    "Ajax",
    "Liverpool",
    "Malaya"
+  ],
+  "KM Reinforcement B": [
+   "Forza U-Boat"
   ]
  },
  "source": "Op9 Actic Calamity.vsav (modulo VASSAL Atlantic Chase v2.1)",
@@ -149,10 +152,10 @@
    "slot": 2,
    "name": "RN Red-2",
    "ships": [
+    "Norfolk",
     "London",
-    "Newcastle",
-    "Tuscaloosa",
-    "Wichita"
+    "Wichita",
+    "Tuscaloosa"
    ],
    "leader": "",
    "speed": 2,
@@ -215,19 +218,19 @@
      },
      {
       "q": 11,
-      "r": -2,
+      "r": -1,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": -3,
+      "r": -2,
       "info": false,
       "contact": false
      },
      {
       "q": 13,
-      "r": -4,
+      "r": -3,
       "info": false,
       "contact": false
      },
@@ -264,26 +267,32 @@
    "trajectory": {
     "segments": [
      {
+      "q": 15,
+      "r": -4,
+      "info": false,
+      "contact": false
+     },
+     {
       "q": 14,
-      "r": 2,
+      "r": -4,
       "info": false,
       "contact": false
      },
      {
       "q": 13,
-      "r": 2,
+      "r": -3,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 13,
+      "r": -2,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": 2,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 12,
-      "r": 1,
+      "r": -1,
       "info": false,
       "contact": false
      },
@@ -295,37 +304,31 @@
      },
      {
       "q": 12,
-      "r": -1,
+      "r": 1,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 12,
+      "r": 2,
       "info": false,
       "contact": false
      },
      {
       "q": 13,
-      "r": -2,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 13,
-      "r": -3,
+      "r": 2,
       "info": false,
       "contact": false
      },
      {
       "q": 14,
-      "r": -4,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 15,
-      "r": -4,
+      "r": 2,
       "info": false,
       "contact": false
      }
     ],
-    "station_q": 14,
-    "station_r": 2,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
     "station_port": ""
    }
@@ -344,13 +347,13 @@
    "trajectory": {
     "segments": [
      {
-      "q": 12,
+      "q": 13,
       "r": -6,
       "info": false,
       "contact": false
      },
      {
-      "q": 13,
+      "q": 12,
       "r": -6,
       "info": false,
       "contact": false
@@ -388,7 +391,7 @@
      {
       "q": 18,
       "r": -12,
-      "info": false,
+      "info": true,
       "contact": false
      },
      {
@@ -399,12 +402,24 @@
      },
      {
       "q": 20,
-      "r": -12,
+      "r": -13,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 21,
+      "r": -13,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 22,
+      "r": -13,
       "info": false,
       "contact": false
      }
     ],
-    "station_q": 12,
+    "station_q": 13,
     "station_r": -6,
     "station_contact": false,
     "station_port": ""
@@ -414,9 +429,7 @@
  "battle_setup": null,
  "ship_pool": null,
  "info_triggers": [],
- "import_warnings": [
-  "Tan-2: la rotta attraversa il lato negato (13, -6)-(13, -7) (piazzamento impreciso nel .vsav)"
- ],
+ "import_warnings": [],
  "briefing": {
   "title": "Calamità Artica – luglio 1942",
   "initiative": "Germania.",
@@ -425,5 +438,61 @@
   "victory": "Quando termina lo scenario, calcolate i Punti Vittoria (VP) di ciascun\ngiocatore. Il giocatore che ha più VP vince. In caso di parità, vince il britannico.",
   "historical": "Assieme allo Scheer, il Tirpitz fu assegnato ad Altenfjord a nord di Narvik, entro il raggio del PQ-17. Temendo la sua perdita, Hitler\nnon ne autorizzò l’impiego, quindi quella task force non uscì mai dal porto. La sua mera presenza, comunque, causò la dispersione\ndel convoglio, consentendo agli U-Boat ed ai bombardieri di causare disastri. Diciassette mercantili furono affondati e solo undici\nsopravvissero. Per lo sforzo bellico sovietico, questo significò che 3.350 veicoli andarono a fondo nell’oceano, assieme a 430 carri\narmati, 210 aerei e quasi 100.000 tonnellate di altri rifornimenti. Ogni mercantile aveva un equipaggio di oltre quaranta uomini.\n\n\f \n\n Mini-Scenari"
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "commanders": [
+  "Raeder"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder (p.38).",
+  "RN Red-2 e' Norfolk, London, Wichita e Tuscaloosa (p.37): il modulo VASSAL aveva Newcastle al posto di Norfolk.",
+  "Rotta Halifax-Clyde/Liverpool (pp.35-36, 11 segmenti): il fascicolo la disegna a cavallo di due pagine e la piega nasconde due esagoni, fra (8,1) e (11,-1). Qui sono (9,0) e (10,-1): una scelta dichiarata, non una lettura.",
+  "Il Convoglio artico va da Hvalfjord ad ARCHANGEL, 12 segmenti (p.36), non a Murmansk: Murmansk e' chiuso ai Completamenti.",
+  "Le pedine 'any' del fascicolo (p.37: due CA con Tovey; un CA e due CL nel Gruppo B) sono una nave qualunque di quel tipo, a scelta del giocatore: qui restano quelle del modulo VASSAL."
+ ],
+ "stealth_forces": [
+  {
+   "side": 0,
+   "kind": 2,
+   "q": 18,
+   "r": -12,
+   "note": "Forza U-Boat in (18,-12), nello stesso esagono di un segmento del Convoglio artico, che parte con un segnalino Informazioni (p.36)"
+  },
+  {
+   "side": 1,
+   "kind": 0,
+   "q": 15,
+   "r": -6,
+   "note": "Mine britanniche in (15,-6), lette sull'illustrazione di p.36"
+  }
+ ],
+ "air_base_markers": [
+  {
+   "side": 0,
+   "q": 17,
+   "r": -8,
+   "note": "Base Aerea tedesca: 'Trondheim or Narvik, German player chooses' (p.36). Parte a Trondheim; la vista chiede la scelta all'inizio."
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "air_base",
+   "side": 0,
+   "label": "Base Aerea tedesca",
+   "hexes": [
+    [
+     17,
+     -8
+    ],
+    [
+     17,
+     -9
+    ]
+   ],
+   "names": [
+    "Trondheim",
+    "Narvik"
+   ],
+   "page": "p.36"
+  }
+ ]
 }

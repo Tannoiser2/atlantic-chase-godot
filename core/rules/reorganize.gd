@@ -137,6 +137,9 @@ static func merge_refusal(a: TaskForce, b: TaskForce) -> String:
 		return "servono due Task Force distinte"
 	if a.side != b.side:
 		return "non si possono unire Task Force di parti diverse"
+	# Op1 p.3: "Bremen alone: The Bremen may not be in a TF with any other ship."
+	if Homecoming.has_bremen(a) or Homecoming.has_bremen(b):
+		return "il Bremen non puo' stare in una Task Force con altre navi"
 	if not a.trajectory.is_station() or not b.trajectory.is_station():
 		return "si uniscono solo due Stazioni, non le Traiettorie"
 	if a.trajectory.station_hex != b.trajectory.station_hex:
@@ -174,6 +177,60 @@ static func merge(keep: TaskForce, other: TaskForce) -> Dictionary:
 
 # ----------------------------------------------------------------- rinforzi --
 
+## Rimette i Gruppi dello scenario d'accordo con lo stato: vuoti quelli che lo
+## stato dice entrati, pieni gli altri. Lo stato cambia da solo in tre modi -
+## un salvataggio ricaricato, un Annulla, l'avversario in rete - e in tutti e
+## tre lo scenario resterebbe indietro: un Gruppo entrato tornerebbe
+## disponibile, o un Gruppo annullato resterebbe perso.
+static func forget_entered(state: GameState, scenario: Scenario) -> void:
+	for group_v: Variant in scenario.reinforcements_printed.keys():
+		var group := String(group_v)
+		if state.entered_groups.has(group):
+			scenario.reinforcements[group] = []
+		elif (scenario.reinforcements.get(group, []) as Array).is_empty():
+			scenario.reinforcements[group] = \
+				(scenario.reinforcements_printed[group] as Array).duplicate()
+
+
+## Il nome che, nell'elenco di un Gruppo di Rinforzi, sta per una forza U-Boat
+## invece che per una nave (fascicolo due giocatori pp.30, 34, 38).
+const UBOAT_GROUP := "Forza U-Boat"
+
+
+static func is_uboat_group(ships: Array) -> bool:
+	return ships.size() == 1 and String(ships[0]) == UBOAT_GROUP
+
+
+## Quello che succede quando un Gruppo e' entrato: il Comandante stampato nella
+## sua Casella passa alla Task Force, e i Punti Vittoria che l'ingresso costa
+## vengono assegnati. Sta qui e non nei due cicli (vista e bot) perche' sono
+## regole dello scenario, e in due posti prima o poi se ne dimentica una.
+##
+## Ritorna le righe da scrivere nel registro.
+##
+## Segna anche il Gruppo come entrato NELLO STATO: vedi `forget_entered`.
+static func apply_group_entry(state: GameState, scenario: Scenario,
+		group: String, tf: TaskForce) -> Array[String]:
+	var lines: Array[String] = []
+	if not state.entered_groups.has(group):
+		state.entered_groups.append(group)
+	var leaders := scenario.reinforcement_leaders()
+	if leaders.has(group) and tf != null:
+		tf.leader = String(leaders[group])
+		lines.append("%s entra assegnato a %s." % [tf.leader, tf.display_name()])
+	var costs := scenario.reinforcement_costs()
+	if costs.has(group):
+		var cost: Dictionary = costs[group]
+		var side := TaskForce.Side.ROYAL_NAVY \
+			if String(cost.get("side", "")) == "ROYAL_NAVY" \
+			else TaskForce.Side.KRIEGSMARINE
+		var points := float(cost.get("points", 0))
+		state.add_vp(side, points, "ingresso del Gruppo %s" % group)
+		lines.append("L'ingresso di %s vale %s%s VP alla %s (%s)."
+			% [group, "+" if points > 0 else "", str(points).trim_suffix(".0"),
+				Initiative.side_name(side), String(cost.get("page", ""))])
+	return lines
+
 ## Perche' non si puo' tentare questo Rinforzo. Stringa vuota = si puo'.
 ##
 ## Serve una Stazione Task Force nel porto del Gruppo, oppure una Task Force
@@ -183,6 +240,8 @@ static func reinforce_refusal(state: GameState, side: int, port_hex: Vector2i,
 		ships: Array) -> String:
 	if ships.is_empty():
 		return "il Gruppo di Rinforzi e' vuoto"
+	if is_uboat_group(ships):
+		return ""
 	if _station_in_port(state, side, port_hex) != null:
 		return ""
 	if free_slots(state, side) <= 0:
@@ -225,6 +284,16 @@ static func attempt_reinforcement(state: GameState, side: int,
 		lines.append("Rinforzi %s: 2d6 = %d, meno di %d. Tentativo fallito: "
 			% [group_name, roll, REINFORCE_TARGET]
 			+ "una Task Force effettua lo Scorrere del Tempo e l'Iniziativa passa.")
+		out["log"] = lines
+		return out
+
+	if is_uboat_group(ships):
+		# "When you bring this reinforcement Group into play (Reorganize
+		# action), place the U-Boat force in the U-Boats Box."
+		Stealth.place_in_box(state, side, "entrata con il Gruppo %s" % group_name)
+		out["success"] = true
+		lines.append(("Rinforzi %s: 2d6 = %d, riuscito. La forza U-Boat entra "
+			+ "nella Casella U-Boat.") % [group_name, roll])
 		out["log"] = lines
 		return out
 

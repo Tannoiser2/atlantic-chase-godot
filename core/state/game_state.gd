@@ -120,6 +120,18 @@ var commander_uses: Dictionary = {}
 ## strategici disponibili alla parte. Gli altri continuano a stare sulla TF.
 var commanders: Array[String] = []
 
+## La Riserva di Scorta (core/rules/escort_pool.gd): le navi che il britannico
+## ha messo da parte, serializzate, e i Convogli che hanno gia' tirato sulla
+## Tabella, per id della Task Force.
+var escort_pool: Array[Dictionary] = []
+var escorted_convoys: Array[int] = []
+
+## I Gruppi di Rinforzo gia' entrati in gioco, per nome. Lo scenario tiene
+## l'elenco delle navi di ogni Gruppo, ma lo scenario non si salva: senza
+## questo elenco una partita ricaricata riaveva tutti i suoi Gruppi, e un
+## Gruppo gia' entrato poteva entrare una seconda volta.
+var entered_groups: Array[String] = []
+
 ## Perdite gia' rimosse dalla mappa. Servono alle tabelle solitarie che
 ## distinguono "Danneggiata in gioco" da "affondata in precedenza": lasciare
 ## una TF eliminata sulla mappa conservava l'informazione, ma mentiva al
@@ -514,6 +526,9 @@ func to_dict() -> Dictionary:
 		"manual_awards_claimed": manual_awards_claimed.duplicate(),
 		"commander_uses": commander_uses.duplicate(),
 		"commanders": commanders.duplicate(),
+		"entered_groups": entered_groups.duplicate(),
+		"escort_pool": escort_pool.duplicate(true),
+		"escorted_convoys": escorted_convoys.duplicate(),
 		"casualties": casualties.duplicate(true),
 		"solo_counters": solo_counters.duplicate(true),
 		"solo_ended": solo_ended,
@@ -565,6 +580,16 @@ func apply_dict(d: Dictionary) -> void:
 	commanders.clear()
 	for commander_v: Variant in d.get("commanders", []):
 		commanders.append(String(commander_v))
+	entered_groups.clear()
+	for group_v: Variant in d.get("entered_groups", []):
+		entered_groups.append(String(group_v))
+	escort_pool.clear()
+	for ship_v: Variant in d.get("escort_pool", []):
+		var ship_d: Dictionary = ship_v
+		escort_pool.append(ship_d.duplicate(true))
+	escorted_convoys.clear()
+	for id_v: Variant in d.get("escorted_convoys", []):
+		escorted_convoys.append(int(id_v))
 	casualties.clear()
 	for loss_v: Variant in d.get("casualties", []):
 		var loss: Dictionary = loss_v

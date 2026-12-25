@@ -29,6 +29,8 @@ var _cam_before := Vector2.ZERO
 
 func _initialize() -> void:
 	Session.scenario_id = "Op5 Rheinubung"
+	# la domanda sulla Base Aerea tedesca non e' materia di questa prova
+	Session.ask_setup_choices = false
 	Session.advanced_battle = false
 	Session.resume_path = ""
 	_root = (load("res://ui/main.tscn") as PackedScene).instantiate()

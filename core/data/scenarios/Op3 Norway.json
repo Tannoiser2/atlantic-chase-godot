@@ -18,7 +18,7 @@
   ]
  },
  "source": "Op3 Norway.vsav (modulo VASSAL Atlantic Chase v2.1)",
- "weather": 0,
+ "weather": 1,
  "initiative": 0,
  "round": 1,
  "task_forces": [
@@ -35,11 +35,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 2,
-    "station_r": 2,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Clyde"
+   },
+   "setup_note": "Parte nella Casella Porto di Clyde (Op3 p.12: cilindro 'BC' (Renown) sulla casella Clyde/Liverpool). L'importazione l'aveva lasciata in [2, 2], fuori dalla mappa."
   },
   {
    "id": 2,
@@ -100,11 +101,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 4,
-    "station_r": 7,
+    "station_q": 17,
+    "station_r": -5,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Wilhelmshaven"
+   },
+   "setup_note": "Parte nella Casella Porto di Wilhelmshaven (Op3 p.12: 'Wilhelmshaven 2 BC DD'). L'importazione l'aveva lasciata in [4, 7], fuori dalla mappa."
   },
   {
    "id": 5,
@@ -122,11 +124,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 4,
-    "station_r": 8,
+    "station_q": 18,
+    "station_r": -6,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Kiel"
+   },
+   "setup_note": "Parte nella Casella Porto di Kiel (Op3 p.12: 'Kiel 3 CL Convoy'). L'importazione l'aveva lasciata in [4, 8], fuori dalla mappa."
   },
   {
    "id": 6,
@@ -142,11 +145,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 5,
-    "station_r": 7,
+    "station_q": 18,
+    "station_r": -6,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Kiel"
+   },
+   "setup_note": "Parte nella Casella Porto di Kiel (Op3 p.12: 'Kiel CA Convoy'). L'importazione l'aveva lasciata in [5, 7], fuori dalla mappa."
   },
   {
    "id": 7,
@@ -259,7 +263,7 @@
      },
      {
       "q": 11,
-      "r": -2,
+      "r": -1,
       "info": false,
       "contact": false
      },
@@ -307,5 +311,61 @@
   "victory": "Quando termina lo scenario, calcolate i Punti\nVittoria (VP) di ciascun giocatore. Il giocatore\ncon più VP vince. In caso di parità, vince il\nbritannico.\n\nVince cosa, esattamente? Se una parte ha",
   "historical": "L’Operazione Weser iniziò prima che la Gran Bretagna ne fosse a conoscenza. La storia vera fu fatta dalla Luftwaffe,\nlanciando truppe e rifornimenti in Norvegia e proteggendo l’offensiva a nord e minacciando la Royal Navy. L’Operazione\nR4 della Gran Bretagna, la sua invasione, non fu mai tentata, e i suoi timidi tentativi di portare truppe a Narvik Trondheim\nfurono respinti. Il servizio informazioni della Royal Navy fu carente in questa campagna, e lo si vide. Il risultato finale fu\nche la vittoria tedesca fu devastante. Da questo momento, la costa della Norvegia avrebbe dato porti alla Kriegsmarine,\nindebolendo il blocco della Royal Navy."
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "commanders": [
+  "Raeder",
+  "Pound"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder, Pound (pp.11 e 13).",
+  "Si comincia con Meteo Cattivo (p.12) e con il Conto Iniziativa a 2 (p.11).",
+  "Rotta Halifax-Clyde/Liverpool (pp.11-12, 11 segmenti): il fascicolo la disegna a cavallo di due pagine e la piega nasconde due esagoni, fra (8,1) e (11,-1). Qui sono (9,0) e (10,-1): una scelta dichiarata, non una lettura.",
+  "LACUNA DICHIARATA: la forza Furtiva Mine che parte DENTRO la Task Force del Convoglio a Scapa Flow (p.13) e il segnalino Base Aerea portato dal Convoglio tedesco con l'Hipper (p.14) non sono pedine del motore: le Tabelle Operation R4 e Operation Weser vanno risolte a mano."
+ ],
+ "initiative_count": 2,
+ "stealth_forces": [
+  {
+   "side": 1,
+   "kind": 1,
+   "q": 17,
+   "r": -6,
+   "note": "Sottomarino britannico nell'esagono di Bergen, letto sull'illustrazione di p.12"
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "tf",
+   "name": "RN Brown-1",
+   "side": 1,
+   "label": "RN Brown-1 (2 CA)",
+   "hexes": [
+    [
+     15,
+     -6
+    ],
+    [
+     16,
+     -6
+    ]
+   ],
+   "page": "p.12: 'this TF may set-up in either hex (not both hexes)'"
+  },
+  {
+   "kind": "tf",
+   "name": "RN Red-0",
+   "side": 1,
+   "label": "RN Red-0 (CA, CL)",
+   "hexes": [
+    [
+     13,
+     -7
+    ],
+    [
+     14,
+     -6
+    ]
+   ],
+   "page": "p.12: 'this TF may set-up in either hex (not both hexes)'"
+  }
+ ]
 }

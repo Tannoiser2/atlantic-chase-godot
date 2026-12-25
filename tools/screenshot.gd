@@ -24,6 +24,9 @@ func _initialize() -> void:
 	for a in args:
 		if a.begins_with("scen:"):
 			Session.scenario_id = a.substr(5)
+			# "chiedi": lascia aperte le domande di schieramento, per
+			# fotografare il riquadro delle scelte
+			Session.ask_setup_choices = args.has("chiedi")
 	# "adv": gioca con le Regole Avanzate di Battaglia, come la casella nella
 	# schermata iniziale
 	Session.advanced_battle = args.has("adv")
@@ -44,6 +47,13 @@ func _late_frame() -> int:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
+	# "scelta": apre una decisione di prova nel riquadro in basso, a partita
+	# avviata, per fotografare la disposizione con una scelta aperta
+	if _frames == 12 and _args.has("scelta") and _root_node.has_method("_status_choose"):
+		_root_node.call("_status_choose", "Prova - Iniziativa",
+			"L'Inattivo (Royal Navy) puo' tentare di Sottrarre l'Iniziativa.",
+			[{"label": "Tenta di Sottrarre", "detail": ""},
+				{"label": "Rinuncia: Manovre Evasive", "detail": ""}], true)
 	# la configurazione va fatta dopo _ready() della scena, non in _initialize()
 	if _frames == 2:
 		# argomenti opzionali: <reticolo 0-3 | "splash"> <zoom> <centro_x> <centro_y>

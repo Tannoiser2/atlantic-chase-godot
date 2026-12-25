@@ -10,6 +10,25 @@
   "convoy_dispersal": true,
   "completion_mandatory": true
  },
+ "escort_pool": {
+  "page": "p.27",
+  "max": 4,
+  "rows": [
+   {
+    "min": 1,
+    "max": 4,
+    "who": "KRIEGSMARINE",
+    "count": 1
+   },
+   {
+    "min": 5,
+    "max": 6,
+    "who": "ROYAL_NAVY",
+    "count": 1,
+    "up_to": 2
+   }
+  ]
+ },
  "port_control": {
   "FR": "KRIEGSMARINE",
   "NO": "KRIEGSMARINE"
@@ -242,5 +261,20 @@
   "Il Prinz Eugen che Completa a Kiel vale ZERO: la tabella scrive 0, non lascia la casella vuota. Riportarlo in Germania non e' un risultato, e' una ritirata - il senso dell'intera operazione era portare le navi in Norvegia.",
   "Nessun premio per le navi britanniche DANNEGGIATE in questo scenario: la tabella tedesca ha solo la colonna 'sunk'.",
   "Il fascicolo aggiunge un giudizio che il punteggio non esprime: se nessun Colpo e' andato a segno sui convogli e il tedesco ha vinto per 5 VP o meno, e' una vittoria davvero molto marginale."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.27, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
+  "any": [
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.27).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

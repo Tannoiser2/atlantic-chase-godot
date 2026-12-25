@@ -5,10 +5,55 @@
  "reinforcement_ports": {
   "RN Reinforcement A": "Gibilterra",
   "RN Reinforcement B": "Scapa Flow",
-  "RN Reinforcement C": "Clyde"
+  "RN Reinforcement C": "Clyde",
+  "KM Reinforcement A": "Brest",
+  "KM Reinforcement B": "Kiel"
+ },
+ "reinforcement_leaders": {
+  "RN Reinforcement A": "Somerville"
+ },
+ "reinforcement_costs": {
+  "KM Reinforcement A": {
+   "side": "KRIEGSMARINE",
+   "points": -1,
+   "page": "p.19"
+  },
+  "KM Reinforcement B": {
+   "side": "KRIEGSMARINE",
+   "points": -1,
+   "page": "p.19"
+  }
+ },
+ "optional_groups": {
+  "KM Reinforcement A": "variante 'Jutland' (p.19), per accordo fra i giocatori",
+  "KM Reinforcement B": "variante 'Jutland' (p.19), per accordo fra i giocatori"
  },
  "rules": {
   "completion_mandatory": true
+ },
+ "escort_pool": {
+  "page": "p.19",
+  "max": 3,
+  "rows": [
+   {
+    "min": 1,
+    "max": 1,
+    "who": "NONE",
+    "count": 0
+   },
+   {
+    "min": 2,
+    "max": 3,
+    "who": "KRIEGSMARINE",
+    "count": 1
+   },
+   {
+    "min": 4,
+    "max": 6,
+    "who": "ROYAL_NAVY",
+    "count": 1
+   }
+  ]
  },
  "port_control": {
   "FR": "KRIEGSMARINE",
@@ -320,5 +365,20 @@
   "Le righe generiche del britannico escludono il Bismarck: la tabella lo scrive esplicitamente ('not the Bismarck'). Senza l'esclusione il Bismarck affondato pagherebbe due volte, 7 dalla sua riga piu' 4 da quella delle corazzate.",
   "Le due varianti tolgono punti e si applicano a mano perche' dipendono da un accordo fra i giocatori prima della partita.",
   "Pool Scorte: il britannico puo' cambiare il risultato della Tabella delle Scorte assegnando 1 VP al tedesco."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.19, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
+  "any": [
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.19).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

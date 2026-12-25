@@ -112,8 +112,11 @@ GERMAN_WEST = {"FR": KM, "NO": KM}   # "All French and Norwegian ports are
 #   convoy_dispersal      i Convogli possono disperdersi?
 #   completion_mandatory  "se una TF puo' Completare, DEVE farlo"
 SCENARIO_RULES = {
+    # p.7: "When TWO Convoys have Completed" - qui il limite e' due, non i tre
+    # delle altre Operazioni.
     "Op2 First Test":       {"convoy_dispersal": True,
-                             "completion_mandatory": True},
+                             "completion_mandatory": True,
+                             "convoy_limit": 2},
     "Op4 Berlin":           {"convoy_dispersal": True,
                              "completion_mandatory": True},
     "Op5 Rheinubung":       {"completion_mandatory": True},
@@ -139,20 +142,112 @@ REINFORCEMENT_PORTS = {
                              "RN Reinforcement B": "Scapa Flow",
                              "RN Reinforcement C": "Clyde",
                              "RN Reinforcement D": "Gibilterra"},
+    # p.22: "Reinforcement Group A starts in Brest, and Reinforcement Group B
+    # starts in Kiel" - solo con la variante 'Jutland'.
     "Op5 Rheinubung":       {"RN Reinforcement A": "Gibilterra",
                              "RN Reinforcement B": "Scapa Flow",
-                             "RN Reinforcement C": "Clyde"},
+                             "RN Reinforcement C": "Clyde",
+                             "KM Reinforcement A": "Brest",
+                             "KM Reinforcement B": "Kiel"},
     "Op6 New Friends":      {"RN Reinforcement A": "Clyde",
                              "RN Reinforcement B": "Gibilterra",
                              "KM Reinforcement A": "Kiel",
-                             "KM Reinforcement B": "Brest"},
+                             "KM Reinforcement B": "Brest",
+                             # p.24, il riquadro 'Trondheim' con la Casella C
+                             "KM Reinforcement C": "Trondheim"},
     "Op7 Non Compos Mentis": {"RN Reinforcement A": "Clyde",
                               "RN Reinforcement B": "Clyde"},
+    # p.31: Clyde/Liverpool A, Gibraltar B, Kiel A, Trondheim C. Il Gruppo
+    # tedesco B e' una forza U-Boat: non ha un porto, entra nella Casella
+    # U-Boat.
     "Op8 Cat and Mouse":    {"RN Reinforcement A": "Clyde",
-                             "RN Reinforcement B": "Gibilterra"},
+                             "RN Reinforcement B": "Gibilterra",
+                             "KM Reinforcement A": "Kiel",
+                             "KM Reinforcement C": "Trondheim"},
     "Op9 Actic Calamity":   {"RN Reinforcement A": "Scapa Flow",
                              "RN Reinforcement B": "Gibilterra",
                              "KM Reinforcement A": "Kiel"},
+}
+
+# Il Comandante stampato dentro la Casella di un Gruppo di Rinforzi: entra
+# assegnato alla Task Force del Gruppo. Letto sui Display delle navi.
+REINFORCEMENT_LEADERS = {
+    "Op4 Berlin":         {"RN Reinforcement D": "Somerville"},   # pp.15 e 17
+    "Op5 Rheinubung":     {"RN Reinforcement A": "Somerville"},   # pp.19 e 21
+    "Op6 New Friends":    {"RN Reinforcement B": "Somerville"},   # pp.23 e 25
+    "Op9 Actic Calamity": {"RN Reinforcement B": "Somerville"},   # pp.35 e 37
+}
+
+# Quanto costa far entrare un Gruppo. `side` e' chi riceve i punti, che
+# possono essere negativi.
+REINFORCEMENT_COSTS = {
+    # p.19, variante 'Jutland': "When one is brought into play (Reorganize
+    # action), deduct 1 VP from the German score (that is, 1 VP per
+    # Reinforcement Group)."
+    "Op5 Rheinubung": {
+        "KM Reinforcement A": {"side": "KRIEGSMARINE", "points": -1, "page": "p.19"},
+        "KM Reinforcement B": {"side": "KRIEGSMARINE", "points": -1, "page": "p.19"},
+    },
+    # p.26: "Reinforcement Groups B & C. These ships were in disrepair at the
+    # start of this operation. To bring them into play, each costs 1 VP (that
+    # is, award 1 VP to your opponent)."
+    "Op6 New Friends": {
+        "KM Reinforcement B": {"side": "ROYAL_NAVY", "points": 1, "page": "p.26"},
+        "KM Reinforcement C": {"side": "ROYAL_NAVY", "points": 1, "page": "p.26"},
+    },
+    # p.38: "Scharnhorst: If the German player brings this ship into play (via
+    # a Reorganize action), the British player is awarded 1 VP."
+    "Op9 Actic Calamity": {
+        "KM Reinforcement A": {"side": "ROYAL_NAVY", "points": 1, "page": "p.38"},
+    },
+}
+
+# Gruppi che esistono solo se i giocatori si accordano su una variante.
+OPTIONAL_GROUPS = {
+    # p.19: "'JUTLAND' VARIANT: By mutual agreement, players may elect to play
+    # using more German ships... the Germans get Reinforcement Groups A and B."
+    "Op5 Rheinubung": {
+        "KM Reinforcement A": "variante 'Jutland' (p.19), per accordo fra i giocatori",
+        "KM Reinforcement B": "variante 'Jutland' (p.19), per accordo fra i giocatori",
+    },
+}
+
+# La Riserva di Scorta ("Escort Pool"). All'inizio il britannico vi mette fino
+# a `max` navi prese dalle sue Task Force (non dai Gruppi di Rinforzo). La
+# prima volta che ogni Convoglio, da solo nella sua Task Force, e' coinvolto
+# in Battaglia, il britannico tira un dado e applica la riga della Tabella;
+# dopo il tiro puo' cambiare il risultato dando 1 VP al tedesco. La nave
+# scelta entra nella Task Force del Convoglio e ci resta dopo la Battaglia.
+#
+# `who`: chi sceglie. `count` e' quante navi; `up_to` quante AL MASSIMO, quando
+# la Tabella dice "one or two". Ogni Tabella e' stata letta sulla sua pagina:
+# sono tutte diverse.
+ESCORT_POOL = {
+    "Op4 Berlin": {"page": "p.15", "max": 3, "rows": [
+        {"min": 1, "max": 1, "who": "NONE", "count": 0},
+        {"min": 2, "max": 4, "who": "KRIEGSMARINE", "count": 1},
+        {"min": 5, "max": 6, "who": "ROYAL_NAVY", "count": 1}]},
+    "Op5 Rheinubung": {"page": "p.19", "max": 3, "rows": [
+        {"min": 1, "max": 1, "who": "NONE", "count": 0},
+        {"min": 2, "max": 3, "who": "KRIEGSMARINE", "count": 1},
+        {"min": 4, "max": 6, "who": "ROYAL_NAVY", "count": 1}]},
+    "Op6 New Friends": {"page": "p.23", "max": 4, "rows": [
+        {"min": 1, "max": 2, "who": "KRIEGSMARINE", "count": 1},
+        {"min": 3, "max": 5, "who": "ROYAL_NAVY", "count": 1},
+        {"min": 6, "max": 6, "who": "ROYAL_NAVY", "count": 2}]},
+    "Op7 Non Compos Mentis": {"page": "p.27", "max": 4, "rows": [
+        {"min": 1, "max": 4, "who": "KRIEGSMARINE", "count": 1},
+        {"min": 5, "max": 6, "who": "ROYAL_NAVY", "count": 1, "up_to": 2}]},
+    "Op8 Cat and Mouse": {"page": "p.31", "max": 4, "rows": [
+        {"min": 1, "max": 3, "who": "KRIEGSMARINE", "count": 1},
+        {"min": 4, "max": 6, "who": "ROYAL_NAVY", "count": 1, "up_to": 2}]},
+    # p.35: "1 or less: No escort. Fuel constraints sent it home." Modificatori:
+    # "-1 if Convoy is dispersed; -1 if Archangel destination port".
+    "Op9 Actic Calamity": {"page": "p.35", "max": 4, "rows": [
+        {"min": -9, "max": 1, "who": "NONE", "count": 0},
+        {"min": 2, "max": 4, "who": "ROYAL_NAVY", "count": 1},
+        {"min": 5, "max": 6, "who": "ROYAL_NAVY", "count": 1, "up_to": 2}],
+        "modifiers": {"dispersed": -1, "destination": {"Archangel": -1}}},
 }
 
 # --------------------------------------------------------------------------
@@ -625,6 +720,74 @@ TABLES["Op9 Actic Calamity"] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Quando finisce lo scenario: riquadro "SCENARIO ENDS" di ogni Operazione,
+# letto sulla pagina renderizzata di AC_TwoPlayer_Book_EN.pdf (il numero e'
+# quello della pagina del PDF). Stessa forma dei solitari: `any` e' un elenco
+# di alternative, ognuna con le condizioni che devono valere TUTTE.
+#
+# Sette Operazioni su nove dicono la stessa frase. Le restrizioni che la
+# seguono ("When three Convoys have Completed, the Germans are only allowed
+# to...") non sono una fine: stanno in SCENARIO_RULES e le applica `Endgame`.
+_GERMANS_GONE_TEXT = ("This scenario ends when the Germans no longer have a "
+                      "Task Force in play (all sunk or Completed).")
+
+
+def _germans_gone(page):
+    return {
+        "_source": "AC_TwoPlayer_Book_EN.pdf p.%d, riquadro 'SCENARIO ENDS', "
+                   "letto sulla pagina renderizzata" % page,
+        "_text": _GERMANS_GONE_TEXT,
+        "any": [{
+            "reason": "La Kriegsmarine non ha piu' Task Force in gioco: "
+                      "tutte affondate o Completate (p.%d)." % page,
+            "all": [{"kind": "no_task_forces", "side": "KRIEGSMARINE"}],
+        }],
+    }
+
+
+END_CONDITIONS = {
+    "Op2 First Test": _germans_gone(7),
+    "Op4 Berlin": _germans_gone(15),
+    "Op5 Rheinubung": _germans_gone(19),
+    "Op6 New Friends": _germans_gone(23),
+    "Op7 Non Compos Mentis": _germans_gone(27),
+    "Op8 Cat and Mouse": _germans_gone(31),
+    "Op9 Actic Calamity": _germans_gone(35),
+    "Op3 Norway": {
+        "_source": "AC_TwoPlayer_Book_EN.pdf p.11, riquadro 'SCENARIO ENDS', "
+                   "letto sulla pagina renderizzata",
+        "_text": "The scenario ends when a third British Convoy performs a "
+                 "successful Completion action, or when the Germans perform "
+                 "three successful Completion actions in Norway. It also ends "
+                 "when the Germans no longer have a Task Force in play (all "
+                 "ships are sunk or Completed).",
+        "_ports": "I porti norvegesi della Mappa Operazionale sono i tre col "
+                  "campo nation = NO in core/data/map_graph.json.",
+        "any": [
+            {"reason": "Un terzo Convoglio britannico ha Completato (p.11).",
+             "all": [{"kind": "convoys_completed_by", "side": "ROYAL_NAVY",
+                      "value": 3}]},
+            {"reason": "La Kriegsmarine ha Completato tre volte in Norvegia "
+                       "(p.11).",
+             "all": [{"kind": "completions_at_ports", "side": "KRIEGSMARINE",
+                      "ports": ["Narvik", "Trondheim", "Bergen"],
+                      "value": 3}]},
+            {"reason": "La Kriegsmarine non ha piu' Task Force in gioco: "
+                       "tutte affondate o Completate (p.11).",
+             "all": [{"kind": "no_task_forces", "side": "KRIEGSMARINE"}]},
+        ],
+    },
+    # Op1 Homecoming (pp.3-4) NON e' qui, di proposito: finisce quando il Bremen
+    # e' catturato con un Ingaggio, o Completa a Kiel, Wilhelmshaven o
+    # Murmansk (dove puo' essere confiscato), o quando il britannico provoca
+    # la guerra in un porto tedesco. Cattura, confisca e Provocazione sono
+    # regole speciali che il motore non ha: scrivere solo la parte facile
+    # farebbe finire lo scenario in un caso su quattro. Resta un buco
+    # dichiarato.
+}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     written = 0
@@ -634,9 +797,19 @@ def main():
                "mode": d.pop("mode", "VP")}
         if name in REINFORCEMENT_PORTS:
             doc["reinforcement_ports"] = REINFORCEMENT_PORTS[name]
+        if name in REINFORCEMENT_LEADERS:
+            doc["reinforcement_leaders"] = REINFORCEMENT_LEADERS[name]
+        if name in REINFORCEMENT_COSTS:
+            doc["reinforcement_costs"] = REINFORCEMENT_COSTS[name]
+        if name in OPTIONAL_GROUPS:
+            doc["optional_groups"] = OPTIONAL_GROUPS[name]
         if name in SCENARIO_RULES:
             doc["rules"] = SCENARIO_RULES[name]
+        if name in ESCORT_POOL:
+            doc["escort_pool"] = ESCORT_POOL[name]
         doc.update(d)
+        if name in END_CONDITIONS:
+            doc["end_conditions"] = END_CONDITIONS[name]
         path = os.path.join(OUT, name + ".json")
         json.dump(doc, open(path, "w"), indent=1, ensure_ascii=False)
         n = len(doc.get("awards", []))

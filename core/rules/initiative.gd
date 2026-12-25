@@ -19,6 +19,8 @@ static func weather_label(weather: int) -> String:
 static func weather_check(state: GameState) -> Dictionary:
 	var before := state.weather
 	var roll := state.rng.d6("Verifica Meteo")
+	# Op1 (p.3): con '1' la guerra e' dichiarata.
+	Homecoming.on_weather_roll(state, roll)
 	var changes := (before == TimeLapse.Weather.GOOD and roll == 6) \
 		or (before == TimeLapse.Weather.BAD and roll >= 5)
 	if changes:

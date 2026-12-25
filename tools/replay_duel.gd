@@ -11,7 +11,9 @@ extends SceneTree
 ##
 ## Tre esiti:
 ##   GIOCATO  la partita e' andata avanti fino a svuotare una parte o al limite;
-##   CORTO    si e' fermata prima di dieci turni: da guardare;
+##   CORTO    si e' fermata prima di dieci turni SENZA arrivare alla sua fine
+##            stampata: da guardare. Una partita breve che chiude sulla fine
+##            dello scenario (Op1: il Bremen rientra in pochi turni) e' giocata;
 ##   ERRORE   lo scenario non si carica.
 
 const SEED := 20261119
@@ -34,7 +36,7 @@ func _init() -> void:
 			continue
 		var out := r.run(300)
 		var status := "GIOCATO"
-		if int(out["turns"]) < 10:
+		if int(out["turns"]) < 10 and String(out["stop"]) != "fine":
 			status = "CORTO  "
 			short += 1
 		print("%s  %-24s %3d turni, %2d Battaglie, %2d Completamenti, VP KM %s RN %s - %s"

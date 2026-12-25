@@ -168,56 +168,8 @@
    "trajectory": {
     "segments": [
      {
-      "q": 15,
-      "r": -4,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 14,
-      "r": -4,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 13,
-      "r": -3,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 12,
-      "r": -3,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 11,
-      "r": -2,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 10,
-      "r": -1,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 9,
-      "r": 0,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 8,
-      "r": 1,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 7,
-      "r": 2,
+      "q": 5,
+      "r": 4,
       "info": false,
       "contact": false
      },
@@ -228,14 +180,62 @@
       "contact": false
      },
      {
-      "q": 5,
-      "r": 4,
+      "q": 7,
+      "r": 2,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 8,
+      "r": 1,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 9,
+      "r": 0,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 10,
+      "r": -1,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 11,
+      "r": -1,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 12,
+      "r": -2,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 13,
+      "r": -3,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 14,
+      "r": -4,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 15,
+      "r": -4,
       "info": false,
       "contact": false
      }
     ],
-    "station_q": 15,
-    "station_r": -4,
+    "station_q": 5,
+    "station_r": 4,
     "station_contact": false,
     "station_port": ""
    }
@@ -253,11 +253,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 2,
-    "station_r": 1,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Clyde"
+   },
+   "setup_note": "Parte nella Casella Porto di Clyde (Op2 p.8: 'Clyde/Liverpool Forbes 2 BB CA'; Op4 p.16: 'Clyde/Liverpool BB' (Malaya); Op6 p.24: 'Clyde/Liverpool Convoy'). L'importazione l'aveva lasciata in [2, 1], fuori dalla mappa."
   }
  ],
  "battle_setup": null,
@@ -272,5 +273,60 @@
   "victory": "Quando termina lo scenario, calcolate i Punti Vittoria (VP) di\nciascun giocatore. Il giocatore che ha più VP vince.\nPARITA’: Il tedesco vince se il Bismarck è in un porto francese\n(completato). Altrimenti il britannico vince in caso di parità.",
   "historical": "L’operazione non andò bene per il tedesco. Identificata anche prima di aver raggiunto la Norvegia, la Task Force del"
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "commanders": [
+  "Raeder"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder (p.22).",
+  "Rotta Halifax-Clyde/Liverpool (pp.19-20, 11 segmenti): il fascicolo la disegna a cavallo di due pagine e la piega nasconde due esagoni, fra (8,1) e (11,-1). Qui sono (9,0) e (10,-1): una scelta dichiarata, non una lettura.",
+  "I Gruppi di Rinforzo tedeschi A (Brest) e B (Kiel) esistono solo con la variante 'Jutland' (pp.19 e 22), per accordo fra i giocatori: ognuno toglie 1 VP al tedesco quando entra."
+ ],
+ "stealth_forces": [
+  {
+   "side": 1,
+   "kind": 0,
+   "q": 15,
+   "r": -6,
+   "note": "Mine britanniche in (15,-6), lette sull'illustrazione di p.20"
+  },
+  {
+   "side": 0,
+   "kind": 2,
+   "box": true,
+   "q": -9999,
+   "r": -9999,
+   "note": "Forza U-Boat nella Casella U-Boat (p.19)"
+  }
+ ],
+ "air_base_markers": [
+  {
+   "side": 0,
+   "q": 17,
+   "r": -8,
+   "note": "Base Aerea tedesca: 'Trondheim or Narvik, German player chooses' (p.20). Parte a Trondheim; la vista chiede la scelta all'inizio."
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "air_base",
+   "side": 0,
+   "label": "Base Aerea tedesca",
+   "hexes": [
+    [
+     17,
+     -8
+    ],
+    [
+     17,
+     -9
+    ]
+   ],
+   "names": [
+    "Trondheim",
+    "Narvik"
+   ],
+   "page": "p.20"
+  }
+ ]
 }

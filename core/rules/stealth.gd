@@ -168,13 +168,15 @@ static func recon(state: GameState, graph: MapGraph, port_control: Dictionary,
 	if err != "" and not (with_prien and graph.has_hex(h)):
 		out["reason"] = err
 		return out
-	var from := _hex_of(force)
+	var from_text := "dalla Casella U-Boat" if in_box(force) \
+		else "da %s" % str(_hex_of(force))
+	force.erase("box")
 	force["q"] = h.x
 	force["r"] = h.y
 	out["ok"] = true
 	(out["log"] as Array[String]).append(
-		"Ricognizione: la forza %s va da %s a %s."
-		% [kind_name(int(force.get("kind", Kind.UBOAT))), str(from), str(h)])
+		"Ricognizione: la forza %s va %s a %s."
+		% [kind_name(int(force.get("kind", Kind.UBOAT))), from_text, str(h)])
 	# "assegnate un segnalino Informazioni alla Task Force in quell'esagono.
 	# Fatelo per OGNI Task Force nemica che ha una Stazione o segmento
 	# nell'esagono."
@@ -184,12 +186,14 @@ static func recon(state: GameState, graph: MapGraph, port_control: Dictionary,
 		if not tf.trajectory.occupies(h):
 			continue
 		if tf.trajectory.is_station():
-			# Il modello tiene le Informazioni sui SEGMENTI: una Stazione non ha
-			# dove portarle. Non si inventa un posto, si dichiara.
-			out["declared_gap"] = true
+			# RB p.21: "Una Stazione non ne puo' avere assegnati". Qui c'era
+			# scritto LACUNA DICHIARATA, come se al modello mancasse un posto
+			# dove metterle: invece e' la regola. La frase di p.41 - "ogni Task
+			# Force nemica che ha una Stazione o segmento nell'esagono" - dice
+			# dove si guarda, non che una Stazione riceva il segnalino.
 			(out["log"] as Array[String]).append(
-				("LACUNA DICHIARATA: %s e' una Stazione, e il modello non sa "
-					+ "ancora assegnare Informazioni a una Stazione.") % tf.display_name())
+				("%s e' una Stazione: un segnalino Informazioni non si assegna "
+					+ "mai a una Stazione (RB p.21).") % tf.display_name())
 			continue
 		var i := tf.trajectory.index_of_hex(h)
 		if i >= 0 and tf.trajectory.set_info(i, true):
@@ -240,7 +244,41 @@ static func targets_for(state: GameState, force: Dictionary) -> Array[TaskForce]
 	return out
 
 
+## Dove sta una forza che non e' sulla mappa. Nessun esagono ha queste
+## coordinate, quindi una forza nella Casella non innesca Informazioni, non ha
+## bersagli e non viene disegnata, senza che nessuno debba ricordarsi di
+## controllare.
+const OFF_MAP := Vector2i(-9999, -9999)
+
+
+## La forza e' nella Casella U-Boat? RB p.41: "Una forza U-Boat inizia nella
+## Casella U-Boat". Da li' esce con la sua prima Ricognizione, che e' un
+## piazzamento in un esagono qualunque.
+static func in_box(f: Dictionary) -> bool:
+	return bool(f.get("box", false))
+
+
+## Mette una forza U-Boat nella Casella U-Boat: lo fanno lo schieramento e i
+## Gruppi di Rinforzo che sono una forza U-Boat (Op7 p.30, Op8 p.34, Op9 p.38).
+static func place_in_box(state: GameState, side: int, note: String = "") -> Dictionary:
+	var f := {"side": side, "kind": Kind.UBOAT, "box": true,
+		"q": OFF_MAP.x, "r": OFF_MAP.y,
+		"note": note}
+	state.stealth_forces.append(f)
+	state.changed.emit()
+	return f
+
+
+## Dove sta la forza, detto a parole.
+static func place_text(f: Dictionary) -> String:
+	if in_box(f):
+		return "nella Casella U-Boat"
+	return "in (%d,%d)" % [int(f.get("q", 0)), int(f.get("r", 0))]
+
+
 static func _hex_of(f: Dictionary) -> Vector2i:
+	if in_box(f):
+		return OFF_MAP
 	return Vector2i(int(f.get("q", 0)), int(f.get("r", 0)))
 
 

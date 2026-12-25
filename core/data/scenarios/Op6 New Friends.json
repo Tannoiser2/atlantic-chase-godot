@@ -106,11 +106,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 6,
-    "station_r": 8,
+    "station_q": 15,
+    "station_r": -2,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Brest"
+   },
+   "setup_note": "Parte nella Casella Porto di Brest (Op4 p.16: 'Brest CA' (Hipper); Op6 p.24: 'Brest CA' (Prinz Eugen); Op7 p.28: 'Brest 2 BC, CA'). L'importazione l'aveva lasciata in [6, 8], fuori dalla mappa."
   },
   {
    "id": 5,
@@ -144,11 +145,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 4,
-    "station_r": 1,
+    "station_q": 22,
+    "station_r": -13,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Archangel"
+   },
+   "setup_note": "Parte nella Casella Porto di Archangel (Op6 p.24: 'Archangel CA' (London)). L'importazione l'aveva lasciata in [4, 1], fuori dalla mappa."
   },
   {
    "id": 7,
@@ -202,11 +204,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 2,
-    "station_r": 1,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Clyde"
+   },
+   "setup_note": "Parte nella Casella Porto di Clyde (Op2 p.8: 'Clyde/Liverpool Forbes 2 BB CA'; Op4 p.16: 'Clyde/Liverpool BB' (Malaya); Op6 p.24: 'Clyde/Liverpool Convoy'). L'importazione l'aveva lasciata in [2, 1], fuori dalla mappa."
   },
   {
    "id": 9,
@@ -381,5 +384,58 @@
   "victory": "Quando termina lo scenario, calcolate i Punti Vittoria (VP) di\nciascun giocatore. Il giocatore che ha più VP vince. In caso di",
   "historical": "I primi quattro convogli P.Q. riuscirono a trasportare rifornimenti all’Unione Sovietica con relativamente scarsa interferenza. Il timore\ndell’ammiraglio Tovey, che il Tirpitz avrebbe sfidato i convogli, non si materializzò mai, cosa che fu un sollievo in quanto aveva\ndovuto trasferire molte corazzate ed incrociatori nella baia di bengala e nel perimetro del Pacifico Meridionale, in quanto le tensioni\ntra la Gran Bretagna e l’Impero del Giappone stavano incrementando. Per la seconda settimana di dicembre, questi due precedenti\nalleati sarebbero entrati in guerra."
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "commanders": [
+  "Raeder"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder (p.26)."
+ ],
+ "stealth_forces": [
+  {
+   "side": 1,
+   "kind": 0,
+   "q": 15,
+   "r": -6,
+   "note": "Mine britanniche in (15,-6), lette sull'illustrazione di p.24"
+  },
+  {
+   "side": 0,
+   "kind": 2,
+   "box": true,
+   "q": -9999,
+   "r": -9999,
+   "note": "Forza U-Boat nella Casella U-Boat (p.23)"
+  }
+ ],
+ "air_base_markers": [
+  {
+   "side": 0,
+   "q": 17,
+   "r": -8,
+   "note": "Base Aerea tedesca: 'Trondheim or Narvik, German player chooses' (p.24). Parte a Trondheim; la vista chiede la scelta all'inizio."
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "air_base",
+   "side": 0,
+   "label": "Base Aerea tedesca",
+   "hexes": [
+    [
+     17,
+     -8
+    ],
+    [
+     17,
+     -9
+    ]
+   ],
+   "names": [
+    "Trondheim",
+    "Narvik"
+   ],
+   "page": "p.24"
+  }
+ ]
 }

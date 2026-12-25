@@ -106,6 +106,9 @@ static func execute_code(code: String, state: GameState, graph: MapGraph,
 static func enforce_scenario_end(state: GameState) -> bool:
 	if state.solo_ended:
 		return false
+	# Op1 finisce per regole sue (cattura, confisca, Provocazione): p.4.
+	if Homecoming.check_end(state):
+		return true
 	var conditions: Dictionary = state.solo_end_conditions
 	for rule_v: Variant in conditions.get("any", []):
 		var rule: Dictionary = rule_v
@@ -181,6 +184,19 @@ static func _end_condition_met(state: GameState, cond: Dictionary) -> bool:
 						or bool(loss.get("unidentified", false)):
 					n += 1
 			return n >= value
+		"completions_at_ports":
+			# Op3 p.12: "the Germans perform three successful Completion
+			# actions in Norway". Si contano le AZIONI di Completamento, cioe'
+			# le Task Force uscite di scena in uno dei porti elencati; i porti
+			# stanno nel dato, non qui.
+			var at_side := _side_from_name(String(cond.get("side", "")))
+			var ports: Array = cond.get("ports", [])
+			var done := 0
+			for tf in state.task_forces:
+				if tf.side == at_side and tf.completed \
+						and ports.has(tf.completed_port):
+					done += 1
+			return done >= value
 		"any_force_lost_or_completed":
 			# A2 p.63 scrive "no Task Forces in play (they are sunk or
 			# Completed)": la parentesi non e' un commento, distingue "non ne

@@ -54,17 +54,10 @@ jobs:
           mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
           mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
 
-      - name: Importa le risorse
-        # Il primo avvio genera la cartella .godot: senza, l'export non trova
-        # niente da esportare e riesce producendo una pagina vuota.
-        run: ./godot --headless --path . --import || true
-
       - name: Esporta per il Web
-        run: |
-          set -eux
-          mkdir -p build/web
-          ./godot --headless --path . --export-release "Web" build/web/index.html
-          test -s build/web/index.html
+        # Lo script importa le risorse, esporta e copia accanto al gioco il
+        # ponte di rete (web/js) che la pagina carica da sola.
+        run: tools/costruisci_web.sh ./godot
 
       - uses: actions/upload-pages-artifact@v3
         with:

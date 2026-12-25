@@ -62,6 +62,9 @@ var vp_tracker: VictoryTracker = null
 var solo: SoloOpponent = null
 
 var _messages: Array[String] = []
+
+## La partita in rete, se ce n'e' una: vedi ui/net/partita_in_rete.gd.
+var _net: PartitaInRete = null
 var _message_bot_trace: Array[int] = []
 var _message_seq: int = 0
 var _bot_trace_serial: int = 0
@@ -289,10 +292,31 @@ func _inset_map_width(full: Vector2) -> float:
 	return clampf(height * aspect, MIN_INSET_W, top)
 
 
+var _layout_queued := false
+
+
+func _queue_layout() -> void:
+	if _layout_queued:
+		return
+	_layout_queued = true
+	_run_queued_layout.call_deferred()
+
+
+func _run_queued_layout() -> void:
+	_layout_queued = false
+	_apply_layout()
+
+
 func _bottom_height() -> float:
 	if _bottom_row == null:
 		return _bottom_h
-	return maxf(_bottom_h, _bottom_row.get_combined_minimum_size().y)
+	# Il riquadro delle scelte ha un testo che va a capo, e la sua altezza
+	# minima dipende dalla larghezza: appena compare non e' ancora disposto, e
+	# per un fotogramma chiede l'altezza di un testo largo zero - una lettera
+	# per riga. Preso per buono, la fascia saliva fino in cima e la mappa
+	# spariva. Una fascia non puo' comunque mangiarsi piu' di meta' finestra.
+	var wanted := maxf(_bottom_h, _bottom_row.get_combined_minimum_size().y)
+	return minf(wanted, get_viewport_rect().size.y * 0.5)
 
 
 ## Le maniglie, sui bordi che si possono spostare. Sono sottili ma non
@@ -450,6 +474,61 @@ func _load_scenario_at(idx: int, offer_setup_choices: bool = true) -> void:
 	call_deferred("_kick_bl1_fueling_check")
 	if offer_setup_choices and scenario.id == "BL2 Contain and Destroy":
 		call_deferred("_choose_bl2_setup")
+	if offer_setup_choices and Session.ask_setup_choices \
+			and not scenario.setup_options.is_empty():
+		call_deferred("_choose_setup_options")
+
+
+## Le scelte di schieramento che il fascicolo lascia a un giocatore: una Task
+## Force che puo' partire in uno di due esagoni ("this TF may set-up in either
+## hex, but not both"), la Base Aerea tedesca a Trondheim o a Narvik.
+##
+## Lo scenario parte gia' con la prima alternativa, quindi chi non risponde -
+## il computer, un test - gioca comunque una partita valida. Si chiede solo
+## alla parte che un umano comanda davvero.
+func _choose_setup_options() -> void:
+	for option_v: Variant in scenario.setup_options:
+		var option: Dictionary = option_v
+		var side := int(option.get("side", -1))
+		if state.computer_side == side:
+			continue
+		var hexes: Array = option.get("hexes", [])
+		if hexes.size() < 2:
+			continue
+		var names: Array = option.get("names", [])
+		var choices: Array = []
+		for i in hexes.size():
+			var h := Vector2i(int(hexes[i][0]), int(hexes[i][1]))
+			var label := _hex_text(h)
+			if i < names.size():
+				label = "%s %s" % [String(names[i]), label]
+			else:
+				var here := graph.ports_in(h)
+				if not here.is_empty():
+					label = "%s %s" % [String(here[0]), label]
+			choices.append({"label": label, "detail": ""})
+		var pick: int = await Choice.ask(self, "Schieramento - %s"
+			% Initiative.side_name(side),
+			"[b]%s[/b]: dove parte? %s" % [String(option.get("label", "")),
+				String(option.get("page", ""))], choices, false)
+		if pick <= 0:
+			continue
+		var dest := Vector2i(int(hexes[pick][0]), int(hexes[pick][1]))
+		var first := Vector2i(int(hexes[0][0]), int(hexes[0][1]))
+		match String(option.get("kind", "")):
+			"tf":
+				for tf in state.task_forces:
+					if tf.name == String(option.get("name", "")):
+						tf.trajectory.become_station(dest)
+						_msg("%s parte in %s." % [tf.display_name(), _hex_text(dest)])
+			"air_base":
+				AirBase.remove_at(state, first, side)
+				AirBase.place(state, side, dest, String(option.get("page", "")))
+				_msg("Base Aerea della %s a %s." % [Initiative.side_name(side),
+					choices[pick]["label"]])
+	await _choose_escort_pool()
+	state.changed.emit()
+	_refresh()
 
 
 ## BL2 lascia al giocatore quattro navi indicate come "any" e la posizione
@@ -1101,8 +1180,8 @@ func _pick_stealth_force(side: int) -> Dictionary:
 	var options: Array = []
 	for f in usable:
 		options.append({
-			"label": "%s in %s" % [Stealth.kind_name(int(f.get("kind", -1))),
-				str(Vector2i(int(f.get("q", 0)), int(f.get("r", 0))))],
+			"label": "%s %s" % [Stealth.kind_name(int(f.get("kind", -1))),
+				Stealth.place_text(f)],
 			"detail": "%d bersagli legali" % Stealth.targets_for(state, f).size(),
 		})
 	var i: int = await Choice.ask(self, "Attacco Furtivo - forza",
@@ -1536,13 +1615,13 @@ func _offer_steal_initiative(reason: String) -> bool:
 	]
 	# Lutjens (RB p.10): una volta, il tentativo riesce senza tirare.
 	var lutjens := LeaderRules.lutjens_force(state, inactive)
-	if lutjens != null and _can_control_tf(lutjens):
+	if lutjens != null and (_can_control_tf(lutjens) or _net_is_remote(inactive)):
 		opts.append({"label": "Lutjens: riesce automaticamente",
 			"detail": "una volta sola; %s riceve Manovre Evasive e deve poi "
 				% lutjens.display_name()
 				+ "essere la TF Attiva di Completamento, Ingaggio, Ricerca "
 				+ "Navale o Traiettoria"})
-	var i: int = await Choice.ask(self, "%s - Iniziativa" % reason,
+	var i: int = await _ask_side(inactive, "%s - Iniziativa" % reason,
 		"L'Inattivo (%s) puo' tentare di Sottrarre l'Iniziativa."
 			% Initiative.side_name(inactive), opts)
 	if i == 2 and lutjens != null:
@@ -1580,11 +1659,147 @@ func _open_battle(kind_result: int, active: TaskForce, target: TaskForce,
 			+ "(lo scenario non ne elenca).")
 		return
 
+	# Op1 (p.3): prima della guerra il risultato che apre la Battaglia e'
+	# ignorato, salvo provocarla; l'azione si chiude Cercando l'Iniziativa.
+	if not Homecoming.before_battle(state, target):
+		if await _seek_initiative():
+			await _maybe_run_solo_opponent_turn("Cercare l'Iniziativa")
+		_refresh()
+		return
+	await _escort_before_battle(active, target)
 	var bstate := BattleState.new(kind, state.weather_at(hex))
 	bstate.active_tf = active
 	bstate.target_tf = target
 	bstate.hex = hex
 	_show_battle(bstate)
+
+
+## La Riserva di Scorta, quando un Convoglio entra in Battaglia per la prima
+## volta ed e' da solo nella sua Task Force (fascicolo due giocatori p.15 e le
+## pagine corrispondenti degli scenari successivi). Le regole stanno in
+## core/rules/escort_pool.gd; qui si chiede a chi spetta.
+func _escort_before_battle(a: TaskForce, b: TaskForce) -> void:
+	if scenario == null:
+		return
+	var rule := scenario.escort_pool()
+	var convoy := EscortPool.convoy_to_roll(state, rule, a, b)
+	if convoy == null:
+		return
+	var british := TaskForce.Side.ROYAL_NAVY
+	var german := TaskForce.Side.KRIEGSMARINE
+	var r := EscortPool.roll(state, rule, convoy, graph)
+	_msg(String(r["log"]))
+	var row: Dictionary = r["row"]
+	# "After rolling the die, the British player may change the result by
+	# awarding 1 VP to the German player and declaring the new result."
+	if state.computer_side != british:
+		var others := EscortPool.other_rows(rule, row)
+		var change: Array = [{"label": "Tengo il risultato",
+			"detail": EscortPool.row_text(row)}]
+		for other_v: Variant in others:
+			change.append({"label": "Cambio: %s" % EscortPool.row_text(other_v),
+				"detail": "costa 1 VP, che va al tedesco"})
+		var pick: int = await _ask_side(british, "Riserva di Scorta",
+			"%s entra in Battaglia. Il dado dice: [b]%s[/b]. Il britannico puo' "
+				% [convoy.display_name(), EscortPool.row_text(row)]
+				+ "dichiarare un altro risultato dando 1 VP al tedesco.",
+			change, false)
+		if pick > 0 and pick <= others.size():
+			row = others[pick - 1]
+			state.add_vp(german, EscortPool.CHANGE_COST_VP, "Riserva di Scorta")
+			_msg("Riserva di Scorta: il britannico dichiara \"%s\" e da' 1 VP "
+				% EscortPool.row_text(row) + "al tedesco.")
+	var who := EscortPool.chooser(row)
+	if who < 0:
+		return
+	var must := EscortPool.must_send(state, row)
+	var may := EscortPool.may_send(state, row)
+	for i in may:
+		var names := EscortPool.names(state)
+		if names.is_empty():
+			break
+		var ship_name := ""
+		if who == state.computer_side:
+			# il tedesco-computer manda solo quante navi deve
+			if who == german and i >= must:
+				break
+			ship_name = EscortPool.pick_by_strength(state, who == german)
+		else:
+			var options: Array = []
+			for n in names:
+				options.append({"label": n, "detail": ""})
+			if i >= must:
+				options.append({"label": "Basta cosi'", "detail": ""})
+			var k: int = await _ask_side(who, "Riserva di Scorta",
+				"La %s sceglie la nave che scorta %s."
+					% [Initiative.side_name(who), convoy.display_name()],
+				options, false)
+			if k < 0 or k >= names.size():
+				break
+			ship_name = names[k]
+		var ship := EscortPool.send(state, convoy, ship_name)
+		if ship != null:
+			_msg("%s lascia la Riserva e scorta %s: resta nella sua Task Force "
+				% [ship.name, convoy.display_name()] + "anche dopo la Battaglia.")
+	_refresh()
+
+
+## All'inizio il britannico mette da parte la Riserva di Scorta: "as many as"
+## tante navi, prese dalle sue Task Force e non dai Gruppi di Rinforzo.
+func _choose_escort_pool() -> void:
+	var rule := scenario.escort_pool()
+	if rule.is_empty():
+		return
+	if state.computer_side == TaskForce.Side.ROYAL_NAVY:
+		var moved := EscortPool.fill_by_policy(state, rule)
+		if not moved.is_empty():
+			_msg("Riserva di Scorta: il computer mette da parte %s."
+				% ", ".join(moved))
+		return
+	while EscortPool.room_left(state, rule) > 0:
+		var forces: Array[TaskForce] = []
+		var options: Array = [{"label": "Basta cosi'",
+			"detail": "nella Riserva: %s" % (", ".join(EscortPool.names(state))
+				if not state.escort_pool.is_empty() else "nessuna nave")}]
+		for tf in state.forces_of(TaskForce.Side.ROYAL_NAVY):
+			var warships: Array[String] = []
+			for ship in tf.ships:
+				if ship.kind == Ship.Kind.WARSHIP:
+					warships.append(ship.name)
+			if warships.is_empty():
+				continue
+			forces.append(tf)
+			options.append({"label": tf.display_name(), "detail": ", ".join(warships)})
+		var which: int = await Choice.ask(self, "Riserva di Scorta - Royal Navy",
+			("Puoi mettere da parte fino a [b]%d[/b] navi (%s): la prima volta "
+				+ "che un Convoglio da solo entra in Battaglia, un dado dice chi "
+				+ "gliene manda una. Nella Riserva: [b]%s[/b]. Da quale Task "
+				+ "Force ne prendi una?") % [EscortPool.capacity(rule),
+				String(rule.get("page", "")),
+				", ".join(EscortPool.names(state))
+					if not state.escort_pool.is_empty() else "nessuna"],
+			options, false)
+		if which <= 0:
+			break
+		var from: TaskForce = forces[which - 1]
+		var ships: Array[Ship] = []
+		var ship_options: Array = [{"label": "Nessuna: torno indietro", "detail": ""}]
+		for ship in from.ships:
+			if ship.kind == Ship.Kind.WARSHIP:
+				ships.append(ship)
+				ship_options.append({"label": "%s  %s" % [ship.type_code, ship.name],
+					"detail": ""})
+		var pick: int = await Choice.ask(self, "Riserva di Scorta - %s"
+			% from.display_name(), "Quale nave va nella Riserva?", ship_options, false)
+		if pick <= 0:
+			continue
+		var err := EscortPool.put(state, rule, from, ships[pick - 1])
+		if err != "":
+			_msg("Riserva di Scorta: %s." % err)
+			break
+		_msg("%s va nella Riserva di Scorta." % ships[pick - 1].name)
+		_resync_selection()
+		_refresh()
 
 
 ## Regole solitarie generali: una TF ignota viene identificata appena un
@@ -2104,7 +2319,7 @@ func _can_control_tf(tf: TaskForce) -> bool:
 		return false
 	var player := _solo_player_side()
 	if player < 0:
-		return tf.side != state.computer_side
+		return tf.side != state.computer_side and not _net_is_remote(tf.side)
 	return tf.side == player
 
 
@@ -3252,7 +3467,18 @@ func _reorg_reinforce() -> bool:
 		if ships.is_empty():
 			continue
 		keys.append(k)
-		groups.append({"label": k, "detail": ", ".join(ships)})
+		var detail := ", ".join(ships)
+		var optional := scenario.optional_groups()
+		if optional.has(k):
+			detail += " - solo con la %s" % String(optional[k])
+		var costs := scenario.reinforcement_costs()
+		if costs.has(k):
+			var cost: Dictionary = costs[k]
+			detail += " - costa: %s VP alla %s" % [
+				str(float(cost.get("points", 0))).trim_suffix(".0"),
+				"Royal Navy" if String(cost.get("side", "")) == "ROYAL_NAVY"
+					else "Kriegsmarine"]
+		groups.append({"label": k, "detail": detail})
 	if groups.is_empty():
 		_msg("Rinforzi: nessun Gruppo disponibile per questa parte.")
 		return false
@@ -3265,7 +3491,9 @@ func _reorg_reinforce() -> bool:
 		return false
 
 	var port := _reinforcement_port(keys[i])
-	if port == Vector2i.MAX:
+	# Una forza U-Boat non entra in un porto: va nella Casella U-Boat.
+	if port == Vector2i.MAX \
+			and not Reorganize.is_uboat_group(scenario.reinforcements[keys[i]]):
 		_msg("Rinforzi %s: il porto di questo Gruppo non e' trascritto. "
 			% keys[i] + "E' stampato sulla mappa dello scenario nel "
 			+ "fascicolo; va aggiunto a core/data/victory/. Meglio non "
@@ -3282,13 +3510,9 @@ func _reorg_reinforce() -> bool:
 			await _maybe_run_solo_opponent_turn("Rinforzi falliti")
 		return true
 	if bool(r["success"]):
-		var leaders := scenario.reinforcement_leaders()
-		if leaders.has(keys[i]):
-			var reinforced_tf: TaskForce = r.get("tf", null)
-			if reinforced_tf != null:
-				reinforced_tf.leader = String(leaders[keys[i]])
-				_msg("%s entra assegnato a %s."
-					% [reinforced_tf.leader, reinforced_tf.display_name()])
+		for line in Reorganize.apply_group_entry(state, scenario, keys[i],
+				r.get("tf", null)):
+			_msg(line)
 		scenario.reinforcements[keys[i]] = []
 	return false
 
@@ -3993,6 +4217,11 @@ func _build_hud() -> void:
 	bottom_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(bottom_row)
 	_bottom_row = bottom_row
+	# Quando il contenuto della fascia cambia altezza (compare o sparisce una
+	# scelta) la disposizione va rifatta: prima la rifaceva solo il prossimo
+	# aggiornamento, e se non arrivava la fascia restava alta quanto aveva
+	# chiesto nel fotogramma sbagliato.
+	bottom_row.minimum_size_changed.connect(_queue_layout)
 
 	var nowpanel := PanelContainer.new()
 	nowpanel.name = "StatusPanel"
@@ -4030,7 +4259,8 @@ func _build_hud() -> void:
 	_status_choice_detail.fit_content = true
 	_status_choice_detail.selection_enabled = true
 	_status_choice_detail.context_menu_enabled = true
-	_status_choice_detail.custom_minimum_size.y = 22
+	_status_choice_detail.custom_minimum_size = Vector2(320, 22)
+	_status_choice_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status_choice_box.add_child(_status_choice_detail)
 	_status_choice_buttons = FlowContainer.new()
 	_status_choice_buttons.add_theme_constant_override("h_separation", 6)
@@ -4296,6 +4526,11 @@ func _action_unavailable_reason(key: String) -> String:
 		return "lo scenario solitario e' terminato: apri Punteggio per il Debriefing"
 	if _solo_is_imaginary_turn():
 		return "e' il turno dell'avversario immaginario: l'app tira la Tabella Solitario"
+	if _net_is_remote(state.initiative):
+		return "l'Iniziativa e' di %s, che gioca in rete" % _net.peer_name
+	var not_at_war := Homecoming.action_refusal(state, key)
+	if not_at_war != "":
+		return not_at_war
 	if selected_tf == null:
 		# L'Attacco Furtivo non lo esegue una Task Force (RB p.41): pretenderne
 		# una selezionata solo per sapere di che parte sei renderebbe l'azione
@@ -4325,6 +4560,19 @@ func _action_unavailable_reason(key: String) -> String:
 		else {}, selected_tf.side, key)
 	if late != "":
 		return late
+	# "If a German TF can perform Completion, it must do so": la seconda meta'
+	# della clausola. Prima la si leggeva nell'avviso e basta - il tedesco
+	# poteva continuare a tracciare rotte con una Task Force ferma nel porto.
+	if key != "COMPLETION" and scenario != null:
+		var forced := Endgame.must_complete(state, scenario.rules(), graph,
+			_port_control())
+		if not forced.is_empty() \
+				and selected_tf.side == Endgame.restricted_side(scenario.rules()):
+			var names: Array[String] = []
+			for tf in forced:
+				names.append(tf.display_name())
+			return ("una Task Force che puo' Completare deve farlo: "
+				+ "dichiara Completamento con %s" % ", ".join(names))
 	if key == "SIGNAL" and SignalAction.candidates(state, selected_tf.side).is_empty():
 		return ("nessuna Traiettoria avversaria ha un segnalino Informazioni; "
 			+ "Segnalazione sostituisce quel segnalino con la Stazione bersaglio")
@@ -4747,6 +4995,8 @@ static func _is_service_line(line: String) -> bool:
 func _msg(s: String) -> void:
 	_message_seq += 1
 	_messages.append("%04d  %s" % [_message_seq, s])
+	if _net != null:
+		_net.note_line(s)
 	_message_bot_trace.append(_active_bot_trace)
 
 
@@ -4934,8 +5184,13 @@ func _add_leader_counter(tf: TaskForce) -> void:
 func _refresh() -> void:
 	if state == null:
 		return
+	if scenario != null:
+		Reorganize.forget_entered(state, scenario)
+	for news_v: Variant in Homecoming.take_news(state):
+		_msg(String(news_v))
 	if SoloAI.enforce_scenario_end(state):
-		_msg("Solitario BL2 - FINE SCENARIO: %s" % state.solo_end_reason)
+		_msg("FINE SCENARIO: %s Apri Punteggio per il conto finale."
+			% state.solo_end_reason)
 	_refresh_action_bar()
 	_refresh_tf_panel()
 	_refresh_now()
@@ -5065,6 +5320,7 @@ func _refresh_roster() -> void:
 		_append_roster_side(out, TaskForce.Side.ROYAL_NAVY, "Royal Navy")
 		_append_completed_forces(out)
 	_append_reinforcements(out)
+	_append_escort_pool(out)
 	_append_global_commanders(out)
 	_lbl_roster.text = "\n".join(out)
 
@@ -5161,6 +5417,17 @@ func _append_reinforcements(out: Array[String]) -> void:
 			out.append("  Cmd: %s (entra assegnato al Gruppo)" % String(leaders[group]))
 
 
+func _append_escort_pool(out: Array[String]) -> void:
+	if scenario == null or scenario.escort_pool().is_empty():
+		return
+	out.append("")
+	out.append("[b]Riserva di Scorta[/b]")
+	if state.escort_pool.is_empty():
+		out.append("[color=#c8b8a0]Nessuna nave nella Riserva.[/color]")
+	else:
+		out.append("  %s" % ", ".join(EscortPool.names(state)))
+
+
 func _append_global_commanders(out: Array[String]) -> void:
 	if state == null or state.commanders.is_empty():
 		return
@@ -5253,6 +5520,13 @@ func _guide_content() -> Dictionary:
 		buttons.append({"label": "Fai giocare il computer", "role": "primario",
 			"run": _run_computer_turns})
 		return {"text": "Tocca al computer (%s)." % who, "buttons": buttons}
+	if _net != null and _net.waiting:
+		return {"text": ("Partita in rete: stanza %s. Aspetto l'avversario."
+			% _net.room_code) if _net.room_code != ""
+			else "Partita in rete: mi collego...", "buttons": buttons}
+	if _net_is_remote(state.initiative):
+		return {"text": "Tocca a %s (%s), in rete: aspetta la sua mossa."
+			% [_net.peer_name, who], "buttons": buttons}
 	var next := {"label": "Prossima Task Force", "role": "normale",
 		"run": func() -> void:
 			_cycle_tf(1)
@@ -5406,6 +5680,11 @@ func _build_menu(parent: Control) -> void:
 	_menu_item(col, "Salva la partita", "normale", func() -> void: _do_save())
 	_menu_item(col, "Carica una partita", "normale", func() -> void: _do_load())
 	col.add_child(HSeparator.new())
+	_menu_item(col, "Partita in rete: apri una stanza", "normale",
+		func() -> void: _net_host())
+	_menu_item(col, "Partita in rete: entra con un codice", "normale",
+		func() -> void: _net_join())
+	col.add_child(HSeparator.new())
 	_menu_item(col, "Reticolo degli esagoni: cambia", "normale", func() -> void:
 		board.set_grid_mode((board.grid_mode + 1) % 3)
 		_msg("Reticolo: %s." % ["nascosto", "leggero", "pieno"][board.grid_mode]))
@@ -5415,6 +5694,97 @@ func _build_menu(parent: Control) -> void:
 	col.add_child(HSeparator.new())
 	_menu_item(col, "Torna alla scelta dello scenario", "pericolo",
 		func() -> void: _leave_to_menu())
+
+
+# ------------------------------------------------------------ partita in rete --
+
+func _net_is_remote(side: int) -> bool:
+	return _net != null and _net.is_remote(side)
+
+
+## Una scelta che spetta a `side`: se quella parte la gioca l'avversario in
+## rete, la domanda va sul suo schermo.
+func _ask_side(side: int, title: String, text: String, options: Array,
+		allow_cancel: bool = true) -> int:
+	if _net_is_remote(side):
+		return await _net.ask_remote(title, text, options)
+	return await Choice.ask(self, title, text, options, allow_cancel)
+
+
+func _net_ready() -> bool:
+	if _net == null:
+		_net = PartitaInRete.new()
+		_net.name = "PartitaInRete"
+		add_child(_net)
+		_net.setup(self)
+		_net.status_changed.connect(_refresh)
+	if not _net.available():
+		_msg("La partita in rete funziona nella versione web del gioco, aperta "
+			+ "nel browser: qui non c'e' una rete a cui collegarsi.")
+		return false
+	if solo != null or scenario == null or scenario.is_battle_scenario():
+		_msg("In rete si giocano gli scenari a due giocatori sulla mappa: "
+			+ "questo ha gia' il suo avversario, o e' una sola Battaglia.")
+		return false
+	return true
+
+
+func _net_name() -> String:
+	var known := _net.rete.recall("atlanticchase_nome")
+	var name := _net.rete.ask_text("Il tuo nome, come lo vedra' l'avversario",
+		known if known != "" else "Ammiraglio").strip_edges()
+	if name == "":
+		name = "Ammiraglio"
+	_net.rete.remember("atlanticchase_nome", name)
+	return name.left(16)
+
+
+## Apre una stanza sullo scenario che si ha davanti, cosi' com'e': chi entra
+## riceve lo stato intero, quindi si puo' anche continuare una partita salvata.
+func _net_host() -> void:
+	if not _net_ready():
+		return
+	var side: int = await Choice.ask(self, "Partita in rete",
+		"Apri una stanza su [b]%s[/b]. Che parte giochi? L'altra va a chi entra."
+			% scenario.title, [
+		{"label": "Kriegsmarine", "detail": ""},
+		{"label": "Royal Navy", "detail": ""}], true)
+	if side < 0:
+		return
+	state.computer_side = -1
+	_net.host(side, _net_name())
+	_msg("Partita in rete: apro la stanza...")
+
+
+func _net_join() -> void:
+	if not _net_ready():
+		return
+	var code := _net.rete.ask_text("Il codice della stanza (quattro lettere)", "")
+	code = code.strip_edges().to_upper()
+	if code == "":
+		return
+	state.computer_side = -1
+	_net.join(code, _net_name())
+	_msg("Partita in rete: entro nella stanza %s..." % code)
+
+
+## Lo stato arrivato dall'avversario. Come una ricarica: prima lo scenario
+## giusto, poi lo stato sopra.
+func _net_apply_state(scenario_id: String, incoming: Dictionary) -> void:
+	if scenario == null or scenario.id != scenario_id:
+		var idx := scenario_ids.find(scenario_id)
+		if idx < 0:
+			_msg("Rete: lo scenario \"%s\" qui non esiste." % scenario_id)
+			return
+		_load_scenario_at(idx, false)
+	state.apply_dict(incoming)
+	state.computer_side = -1
+	state.configure_port_info_triggers(scenario.port_control())
+	log = CommandLog.new(state)
+	_resync_selection()
+	if selected_tf == null or not _can_control_tf(selected_tf):
+		_select_first_initiative_force()
+	_refresh()
 
 
 func _menu_item(parent: Control, text: String, role: String, run: Callable) -> void:
@@ -5566,17 +5936,17 @@ func _do_stealth_recon(scouts: Array[Dictionary]) -> void:
 	if scouts.size() > 1:
 		var options: Array = []
 		for f in scouts:
-			options.append({"label": "%s in %s" % [
+			options.append({"label": "%s %s" % [
 				Stealth.kind_name(int(f.get("kind", -1))),
-				_hex_text(Vector2i(int(f.get("q", 0)), int(f.get("r", 0))))],
-				"detail": ""})
+				Stealth.place_text(f)], "detail": ""})
 		var i: int = await Choice.ask(self, "Ricognizione - forza",
 			"Quale forza Furtiva muovi?", options, true)
 		if i < 0:
 			return
 		force = scouts[i]
 	var side := int(force.get("side", state.initiative))
-	var from := Vector2i(int(force.get("q", 0)), int(force.get("r", 0)))
+	var from := Stealth.OFF_MAP if Stealth.in_box(force) \
+		else Vector2i(int(force.get("q", 0)), int(force.get("r", 0)))
 	var prien := false
 	# Solo se lo scenario lo mette in gioco: `uses_left` da solo direbbe di si'
 	# in ogni partita.
@@ -5718,6 +6088,8 @@ func _score_chip() -> String:
 ##   - non e' un avversario del fascicolo: gli scenari a due giocatori non ne
 ##     hanno uno stampato. E' una policy semplice, che porta a casa i Convogli,
 ##     attacca quando conviene e altrimenti naviga verso l'obiettivo;
+##   - quando il giocatore e' Inattivo, la scelta fra Sottrarre e Manovre
+##     Evasive si fa una volta per tutto il turno del computer;
 ##   - le Battaglie che il computer apre nel SUO turno si risolvono da sole,
 ##     per tutte e due le parti, con le scelte del solitario (`SoloBattle`).
 ##     Quelle che apre il giocatore passano dalla Mappa di Battaglia come sempre.
@@ -5725,8 +6097,20 @@ func _run_computer_turns() -> void:
 	if state.computer_side < 0 or state.initiative != state.computer_side \
 			or _status_choice_active or _battle_view != null:
 		return
+	# Nel turno del computer il giocatore e' l'Inattivo, e ogni volta che puo'
+	# Sottrarre l'Iniziativa la scelta e' sua. Il turno del computer gira
+	# tutto insieme, quindi la si chiede prima, una volta: e' meno di cio' che
+	# concede la regola (che lascia decidere caso per caso), ma e' una scelta
+	# del giocatore e non piu' un automatismo.
+	var stance: int = await Choice.ask(self, "Turno del computer",
+		"Quando in questo turno potrai Sottrarre l'Iniziativa, che cosa fai?", [
+		{"label": "Tento sempre di Sottrarre", "detail": "2d6 + Conto; con 9 "
+			+ "o piu' l'Iniziativa passa a te"},
+		{"label": "Rinuncio: Manovre Evasive", "detail": "il Conto non sale e "
+			+ "una tua Task Force riceve il segnalino"}], false)
 	var runner := DuelRunner.new()
 	runner.attach(state, graph, engine, scenario, victory, vp_tracker)
+	runner.inactive_declines_steal = stance == 1
 	var lines := runner.play_turns_for(state.computer_side)
 	_msg("--- Turno del computer (%s) ---"
 		% Initiative.side_name(state.computer_side))

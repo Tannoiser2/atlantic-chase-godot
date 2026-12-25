@@ -7,6 +7,9 @@
   "RN Reinforcement B": [
    "Norfolk",
    "Trinidad"
+  ],
+  "KM Reinforcement A": [
+   "Forza U-Boat"
   ]
  },
  "source": "Op7 Non Compos Mentis.vsav (modulo VASSAL Atlantic Chase v2.1)",
@@ -74,15 +77,16 @@
     "Malaya",
     "Neptune"
    ],
-   "leader": "",
+   "leader": "Somerville",
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 3,
-    "station_r": 3,
+    "station_q": 14,
+    "station_r": 2,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Gibilterra"
+   },
+   "setup_note": "Parte nella Casella Porto di Gibilterra (Op7 p.28: 'Gibraltar Somerville, BB, BC, CA, 2 CL'). L'importazione l'aveva lasciata in [3, 3], fuori dalla mappa."
   },
   {
    "id": 4,
@@ -119,11 +123,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 6,
-    "station_r": 8,
+    "station_q": 15,
+    "station_r": -2,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Brest"
+   },
+   "setup_note": "Parte nella Casella Porto di Brest (Op4 p.16: 'Brest CA' (Hipper); Op6 p.24: 'Brest CA' (Prinz Eugen); Op7 p.28: 'Brest 2 BC, CA'). L'importazione l'aveva lasciata in [6, 8], fuori dalla mappa."
   },
   {
    "id": 6,
@@ -241,13 +246,13 @@
      },
      {
       "q": 11,
-      "r": -2,
+      "r": -1,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": -3,
+      "r": -2,
       "info": false,
       "contact": false
      },
@@ -290,32 +295,26 @@
    "trajectory": {
     "segments": [
      {
+      "q": 15,
+      "r": -4,
+      "info": false,
+      "contact": false
+     },
+     {
       "q": 14,
-      "r": 2,
+      "r": -4,
       "info": false,
       "contact": false
      },
      {
       "q": 13,
-      "r": 2,
+      "r": -3,
       "info": false,
       "contact": false
      },
      {
-      "q": 12,
-      "r": 2,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 12,
-      "r": 1,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 12,
-      "r": 0,
+      "q": 13,
+      "r": -2,
       "info": false,
       "contact": false
      },
@@ -327,31 +326,37 @@
      },
      {
       "q": 12,
-      "r": -2,
+      "r": 0,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 12,
+      "r": 1,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 12,
+      "r": 2,
       "info": false,
       "contact": false
      },
      {
       "q": 13,
-      "r": -3,
+      "r": 2,
       "info": false,
       "contact": false
      },
      {
       "q": 14,
-      "r": -4,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 15,
-      "r": -4,
+      "r": 2,
       "info": false,
       "contact": false
      }
     ],
-    "station_q": 14,
-    "station_r": 2,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
     "station_port": ""
    }
@@ -370,13 +375,13 @@
    "trajectory": {
     "segments": [
      {
-      "q": 12,
+      "q": 13,
       "r": -6,
       "info": false,
       "contact": false
      },
      {
-      "q": 13,
+      "q": 12,
       "r": -6,
       "info": false,
       "contact": false
@@ -430,7 +435,7 @@
       "contact": false
      }
     ],
-    "station_q": 12,
+    "station_q": 13,
     "station_r": -6,
     "station_contact": false,
     "station_port": ""
@@ -440,9 +445,7 @@
  "battle_setup": null,
  "ship_pool": null,
  "info_triggers": [],
- "import_warnings": [
-  "Tan-2: la rotta attraversa il lato negato (13, -6)-(13, -7) (piazzamento impreciso nel .vsav)"
- ],
+ "import_warnings": [],
  "briefing": {
   "title": "Non Compos Mentis – febbraio 1942",
   "initiative": "Germania.",
@@ -451,5 +454,54 @@
   "victory": "Quando termina lo scenario, calcolate i Punti Vittoria (VP) di ciascun\ngiocatore. Il giocatore che ha più VP vince. In caso di parità, vince il\nbritannico. Se non si causano Colpi contro Convogli ed il tedesco ha vinto per un margine di 5 VP o meno, è davvero\nuna vittoria molto marginale.",
   "historical": "L’Ammiragliato aveva anticipato questo stesso scenario mesi prima, aspettandosi una corsa attraverso la Manica da parte dei due\nincrociatori da battaglia. In effetti, dopo che il Comando Costiero aveva osservato queste navi che si addestravano entro le vie di\nBrest, una tale operazione sembrava imminente. L’ammiraglio Sommerville a Gibilterra venne messo in allarme, comunque, nel caso\nin cui i tedeschi avessero pianificato invece un raid contro i convogli (ed in questo scenario, il giocatore tedesco può fare proprio\nquesto). Infine, equipaggi inesperti degli aerei e la sfortuna consentirono ai due incrociatori da battaglia ed al Prinz Eugen di\nattraversare la Manica subendo solamente danni minori."
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "commanders": [
+  "Raeder"
+ ],
+ "setup_notes": [
+  "Comandanti di parte: Raeder (p.30).",
+  "Rotta New York-Clyde/Liverpool (pp.27-28, 12 segmenti): il fascicolo la disegna a cavallo di due pagine e la piega nasconde due esagoni, fra (8,1) e (11,-1). Qui sono (9,0) e (10,-1): una scelta dichiarata, non una lettura.",
+  "Rotta Hvalfjord-Murmansk (p.28, 10 segmenti): da Hvalfjord gira a ovest dell'Islanda, (13,-6) (12,-6) (13,-7). Il modulo la faceva passare per il lato negato (13,-6)-(13,-7).",
+  "Le pedine 'any' del fascicolo (p.29: due CA a Hvalfjord, un CA con Tovey, un CA e un CL a Gibilterra, due CA nel Gruppo B) sono una nave qualunque di quel tipo, a scelta del giocatore: qui restano quelle del modulo VASSAL.",
+  "Gruppo di Rinforzo tedesco A: una forza U-Boat. Entrando va nella Casella U-Boat, non in una Task Force (p.30)."
+ ],
+ "stealth_forces": [
+  {
+   "side": 1,
+   "kind": 0,
+   "q": 15,
+   "r": -6,
+   "note": "Mine britanniche in (15,-6), lette sull'illustrazione di p.28"
+  }
+ ],
+ "air_base_markers": [
+  {
+   "side": 0,
+   "q": 17,
+   "r": -8,
+   "note": "Base Aerea tedesca: 'Trondheim or Narvik, German player chooses' (p.28). Parte a Trondheim; la vista chiede la scelta all'inizio."
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "air_base",
+   "side": 0,
+   "label": "Base Aerea tedesca",
+   "hexes": [
+    [
+     17,
+     -8
+    ],
+    [
+     17,
+     -9
+    ]
+   ],
+   "names": [
+    "Trondheim",
+    "Narvik"
+   ],
+   "page": "p.28"
+  }
+ ]
 }

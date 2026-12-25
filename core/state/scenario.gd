@@ -24,6 +24,9 @@ var round_number: int = 1
 
 var task_forces: Array = []            ## Dictionary grezzi, per GameState
 var reinforcements: Dictionary = {}    ## gruppo -> Array[String] di navi
+## I Gruppi come sono stampati: `reinforcements` si svuota man mano che
+## entrano, questa copia no. Vedi Reorganize.forget_entered.
+var reinforcements_printed: Dictionary = {}
 var info_triggers: Array = []
 
 ## Testo del briefing: title, initiative, weather, end, victory, historical.
@@ -50,6 +53,20 @@ var setup_notes: Array = []
 var rendezvous_markers: Array = []
 var commanders: Array = []
 var map_info: Dictionary = {}
+
+## Conto Iniziativa di partenza, quando non e' zero (Op3, p.11: "Set the
+## Initiative Tally at '2'").
+var initiative_count: int = 0
+
+## Segnalini Base Aerea gia' in mappa allo schieramento: { side, q, r, note }.
+var air_base_markers: Array = []
+
+## Scelte che il fascicolo lascia a un giocatore prima di cominciare: una Task
+## Force che puo' partire in uno di due esagoni, la Base Aerea tedesca a
+## Trondheim o a Narvik. Ognuna e' { kind, side, label, hexes, [name], [names],
+## page }. Il JSON porta gia' la prima alternativa: una partita senza
+## interazione (test, replay) parte con quella.
+var setup_options: Array = []
 
 ## Contatori solitari gia' pieni allo schieramento: vedi solo_start_counters().
 var start_counters: Dictionary = {}
@@ -100,12 +117,18 @@ func load_from(path: String) -> bool:
 	round_number = int(d.get("round", 1))
 	task_forces = d.get("task_forces", [])
 	reinforcements = d.get("reinforcements", {})
+	reinforcements_printed = reinforcements.duplicate(true)
 	info_triggers = d.get("info_triggers", [])
 	briefing = d.get("briefing", {})
 	import_warnings = d.get("import_warnings", [])
 	setup_notes = d.get("setup_notes", [])
 	rendezvous_markers = d.get("rendezvous_markers", [])
 	commanders = d.get("commanders", [])
+	initiative_count = int(d.get("initiative_count", 0))
+	var ab: Variant = d.get("air_base_markers", null)
+	air_base_markers = ab if typeof(ab) == TYPE_ARRAY else []
+	var so: Variant = d.get("setup_options", null)
+	setup_options = so if typeof(so) == TYPE_ARRAY else []
 	var map_v: Variant = d.get("_map", {})
 	map_info = map_v if typeof(map_v) == TYPE_DICTIONARY else {}
 	var bs: Variant = d.get("battle_setup", null)
@@ -290,6 +313,25 @@ func reinforcement_leaders() -> Dictionary:
 	return victory_data.get("reinforcement_leaders", {})
 
 
+## Quanto costa far entrare un Gruppo: gruppo -> { side, points, page }.
+## `side` e' chi riceve i punti, che possono essere negativi (Op5, variante
+## 'Jutland': -1 al tedesco; Op6 e Op9: +1 al britannico).
+func reinforcement_costs() -> Dictionary:
+	return victory_data.get("reinforcement_costs", {})
+
+
+## Gruppi che esistono solo se i giocatori si accordano su una variante:
+## gruppo -> testo che la nomina. Il computer non li usa mai.
+func optional_groups() -> Dictionary:
+	return victory_data.get("optional_groups", {})
+
+
+## La Riserva di Scorta dello scenario ("Escort Pool"), o un dizionario vuoto.
+## Le regole stanno in core/rules/escort_pool.gd.
+func escort_pool() -> Dictionary:
+	return victory_data.get("escort_pool", {})
+
+
 ## Rotte tirate sul dado per i Gruppi di Rinforzo che non hanno un porto fisso.
 ## Ne esiste uno solo, il Gruppo A di A1 (fascicolo p.59): partenza e
 ## destinazione si determinano con un tiro quando il Gruppo entra in gioco.
@@ -379,6 +421,8 @@ func to_state_dict() -> Dictionary:
 		"intel_marker_once": intel_marker_once(),
 		"solo_counters": solo_start_counters(),
 		"stealth_forces": stealth_forces.duplicate(true),
+		"initiative_count": initiative_count,
+		"placed_air_bases": air_base_markers.duplicate(true),
 	}
 
 

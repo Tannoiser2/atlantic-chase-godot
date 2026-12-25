@@ -471,6 +471,10 @@ func describe(state: GameState) -> String:
 				var who := "Kriegsmarine" if w == "KRIEGSMARINE" \
 					else ("Royal Navy" if w == "ROYAL_NAVY" else w)
 				lines.append("  - %s -> vince %s" % [String(c.get("text", "")), who])
+			var op1 := Homecoming.outcome_text(state)
+			if op1 != "":
+				lines.append("")
+				lines.append(op1)
 		Mode.OBJECTIVES:
 			lines.append("Mini-scenario: non si contano punti, si guarda chi "
 				+ "ha raggiunto il suo obiettivo.")

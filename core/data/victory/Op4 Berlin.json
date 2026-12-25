@@ -8,9 +8,36 @@
   "RN Reinforcement C": "Clyde",
   "RN Reinforcement D": "Gibilterra"
  },
+ "reinforcement_leaders": {
+  "RN Reinforcement D": "Somerville"
+ },
  "rules": {
   "convoy_dispersal": true,
   "completion_mandatory": true
+ },
+ "escort_pool": {
+  "page": "p.15",
+  "max": 3,
+  "rows": [
+   {
+    "min": 1,
+    "max": 1,
+    "who": "NONE",
+    "count": 0
+   },
+   {
+    "min": 2,
+    "max": 4,
+    "who": "KRIEGSMARINE",
+    "count": 1
+   },
+   {
+    "min": 5,
+    "max": 6,
+    "who": "ROYAL_NAVY",
+    "count": 1
+   }
+  ]
  },
  "port_control": {
   "FR": "KRIEGSMARINE",
@@ -241,5 +268,20 @@
   "'La TF dell'Hipper ha eseguito un'azione Traiettoria' vale 1 punto al britannico: e' il premio per aver costretto l'Hipper a muoversi invece di restare in agguato. Il motore non tiene un registro di quali TF hanno eseguito quali azioni, quindi resta da spuntare.",
   "Mezzo punto per l'incrociatore britannico affondato: il conteggio dei VP e' in virgola mobile apposta.",
   "Pool Scorte: il britannico puo' cambiare il risultato della Tabella delle Scorte assegnando 1 VP al tedesco."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.15, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
+  "any": [
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.15).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

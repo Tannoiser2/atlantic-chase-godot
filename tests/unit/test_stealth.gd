@@ -171,6 +171,18 @@ func test_prien_recon() -> void:
 	false_(bool(Stealth.recon(st, graph, control, boat, Vector2i(-99, -99), true)["ok"]),
 		"e non porta fuori dalla mappa")
 	true_(LeaderRules.is_implemented("Prien"), "Prien e' fra i benefici offerti")
+	# RB p.21: una Stazione non riceve mai Informazioni - non e' una lacuna
+	var st2 := _state()
+	var parked := TaskForce.new(1, TaskForce.Side.ROYAL_NAVY)
+	parked.ships.append(ShipRoster.shared().make("Sheffield"))
+	parked.trajectory.become_station(Vector2i(10, 2))
+	st2.add_task_force(parked)
+	var scout := Stealth.place(st2, ge, Stealth.Kind.UBOAT, Vector2i(9, 3))
+	var on_station := Stealth.recon(st2, graph, {}, scout, Vector2i(10, 2))
+	true_(bool(on_station["ok"]), "la Ricognizione su una Stazione si esegue")
+	true_((on_station["informed"] as Array).is_empty(),
+		"ma la Stazione non riceve il segnalino (RB p.21)")
+	false_(bool(on_station["declared_gap"]), "e non e' una lacuna: e' la regola")
 
 
 func test_attack_restriction() -> void:

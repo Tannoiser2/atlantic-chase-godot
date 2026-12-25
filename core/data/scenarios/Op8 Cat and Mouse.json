@@ -1,15 +1,26 @@
 {
  "name": "Op8 Cat and Mouse",
  "reinforcements": {
-  "RN Reinforcement B": [
-   "Fiji",
-   "Southampton"
-  ],
   "RN Reinforcement A": [
-   "Doy"
+   "Nelson"
+  ],
+  "RN Reinforcement B": [
+   "Malaya",
+   "Newcastle",
+   "Hermione",
+   "Neptune"
+  ],
+  "KM Reinforcement A": [
+   "Hipper"
+  ],
+  "KM Reinforcement B": [
+   "Forza U-Boat"
+  ],
+  "KM Reinforcement C": [
+   "Preugen"
   ]
  },
- "source": "Op8 Cat and Mouse.vsav (modulo VASSAL Atlantic Chase v2.1)",
+ "source": "Fascicolo Scenari per 2 Giocatori (GMT 2020), pp.31-34. Trascritto a mano da tools/fix_operational_setups.py: il salvataggio VASSAL di questo scenario non corrispondeva al fascicolo.",
  "weather": 0,
  "initiative": 0,
  "round": 1,
@@ -21,36 +32,13 @@
    "slot": 0,
    "name": "RN Brown-0",
    "ships": [
-    "London",
-    "Norfolk"
-   ],
-   "leader": "",
-   "speed": 2,
-   "trajectory": {
-    "segments": [],
-    "station_q": 13,
-    "station_r": -6,
-    "station_contact": false,
-    "station_port": ""
-   }
-  },
-  {
-   "id": 2,
-   "side": 1,
-   "color": "Brown",
-   "slot": 1,
-   "name": "RN Brown-1",
-   "ships": [
+    "Kgv",
+    "Victorious",
+    "Sheffield",
+    "Trinidad",
     "Berwick",
     "Edinburgh",
-    "Kenya",
-    "Kgv",
-    "Liverpool",
-    "Nigeria",
-    "Renown",
-    "Rodney",
-    "Sheffield",
-    "Victorious"
+    "Liverpool"
    ],
    "leader": "Tovey",
    "speed": 2,
@@ -63,64 +51,84 @@
    }
   },
   {
+   "id": 2,
+   "side": 1,
+   "color": "Brown",
+   "slot": 1,
+   "name": "RN Brown-1",
+   "ships": [
+    "Washington",
+    "Wichita"
+   ],
+   "leader": "",
+   "speed": 2,
+   "trajectory": {
+    "segments": [],
+    "station_q": 4,
+    "station_r": 5,
+    "station_contact": false,
+    "station_port": ""
+   }
+  },
+  {
    "id": 3,
    "side": 1,
    "color": "Brown",
    "slot": 2,
    "name": "RN Brown-2",
    "ships": [
-    "Hermione",
-    "Malaya",
-    "Neptune",
-    "Newcastle"
+    "Doy",
+    "Renown",
+    "Kenya"
    ],
-   "leader": "Somerville",
+   "leader": "",
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 3,
-    "station_r": 3,
+    "station_q": 13,
+    "station_r": -6,
     "station_contact": false,
     "station_port": ""
    }
   },
   {
    "id": 4,
-   "side": 0,
-   "color": "GE",
+   "side": 1,
+   "color": "Red",
    "slot": 0,
-   "name": "KM GE-0",
+   "name": "RN Red-0",
    "ships": [
-    "Scheer",
-    "Tirpitz"
+    "Nigeria"
    ],
    "leader": "",
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 17,
-    "station_r": -9,
+    "station_q": 20,
+    "station_r": -12,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Murmansk"
+   },
+   "damaged_ships": [
+    "Nigeria"
+   ]
   },
   {
    "id": 5,
-   "side": 0,
-   "color": "GE",
+   "side": 1,
+   "color": "Red",
    "slot": 1,
-   "name": "KM GE-1",
+   "name": "RN Red-1",
    "ships": [
-    "Gneisenau",
-    "Preugen",
-    "Scharnhorst"
+    "London",
+    "Suffolk"
    ],
    "leader": "",
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 6,
-    "station_r": 8,
+    "station_q": 12,
+    "station_r": -6,
     "station_contact": false,
     "station_port": ""
    }
@@ -129,11 +137,11 @@
    "id": 6,
    "side": 1,
    "color": "Red",
-   "slot": 0,
-   "name": "RN Red-0",
+   "slot": 2,
+   "name": "RN Red-2",
    "ships": [
-    "Arethusa",
-    "Manchester"
+    "Manchester",
+    "Arethusa"
    ],
    "leader": "",
    "speed": 2,
@@ -148,45 +156,6 @@
   {
    "id": 7,
    "side": 1,
-   "color": "Red",
-   "slot": 1,
-   "name": "RN Red-1",
-   "ships": [
-    "Suffolk"
-   ],
-   "leader": "",
-   "speed": 2,
-   "trajectory": {
-    "segments": [],
-    "station_q": 12,
-    "station_r": -6,
-    "station_contact": false,
-    "station_port": ""
-   }
-  },
-  {
-   "id": 8,
-   "side": 1,
-   "color": "Red",
-   "slot": 2,
-   "name": "RN Red-2",
-   "ships": [
-    "Tuscaloosa",
-    "Wichita"
-   ],
-   "leader": "",
-   "speed": 2,
-   "trajectory": {
-    "segments": [],
-    "station_q": 4,
-    "station_r": 5,
-    "station_contact": false,
-    "station_port": ""
-   }
-  },
-  {
-   "id": 11,
-   "side": 1,
    "color": "Tan",
    "slot": 0,
    "name": "RN Tan-0",
@@ -197,18 +166,6 @@
    "speed": 2,
    "trajectory": {
     "segments": [
-     {
-      "q": 4,
-      "r": 5,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 5,
-      "r": 4,
-      "info": false,
-      "contact": false
-     },
      {
       "q": 6,
       "r": 3,
@@ -241,13 +198,13 @@
      },
      {
       "q": 11,
-      "r": -2,
+      "r": -1,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": -3,
+      "r": -2,
       "info": false,
       "contact": false
      },
@@ -270,14 +227,15 @@
       "contact": false
      }
     ],
-    "station_q": 4,
-    "station_r": 5,
+    "station_q": 6,
+    "station_r": 3,
     "station_contact": false,
     "station_port": ""
-   }
+   },
+   "convoy_marker": "Inbound"
   },
   {
-   "id": 9,
+   "id": 8,
    "side": 1,
    "color": "Tan",
    "slot": 1,
@@ -290,26 +248,32 @@
    "trajectory": {
     "segments": [
      {
+      "q": 15,
+      "r": -4,
+      "info": false,
+      "contact": false
+     },
+     {
       "q": 14,
-      "r": 2,
+      "r": -4,
       "info": false,
       "contact": false
      },
      {
       "q": 13,
-      "r": 2,
+      "r": -3,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 13,
+      "r": -2,
       "info": false,
       "contact": false
      },
      {
       "q": 12,
-      "r": 2,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 12,
-      "r": 1,
+      "r": -1,
       "info": false,
       "contact": false
      },
@@ -321,40 +285,35 @@
      },
      {
       "q": 12,
-      "r": -1,
+      "r": 1,
+      "info": false,
+      "contact": false
+     },
+     {
+      "q": 12,
+      "r": 2,
       "info": false,
       "contact": false
      },
      {
       "q": 13,
-      "r": -2,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 13,
-      "r": -3,
+      "r": 2,
       "info": false,
       "contact": false
      },
      {
       "q": 14,
-      "r": -4,
-      "info": false,
-      "contact": false
-     },
-     {
-      "q": 15,
-      "r": -4,
+      "r": 2,
       "info": false,
       "contact": false
      }
     ],
-    "station_q": 14,
-    "station_r": 2,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
     "station_port": ""
-   }
+   },
+   "convoy_marker": "Gibraltar"
   },
   {
    "id": 9,
@@ -370,13 +329,13 @@
    "trajectory": {
     "segments": [
      {
-      "q": 12,
+      "q": 13,
       "r": -6,
       "info": false,
       "contact": false
      },
      {
-      "q": 13,
+      "q": 12,
       "r": -6,
       "info": false,
       "contact": false
@@ -430,8 +389,29 @@
       "contact": false
      }
     ],
-    "station_q": 12,
+    "station_q": 13,
     "station_r": -6,
+    "station_contact": false,
+    "station_port": ""
+   },
+   "convoy_marker": "USSR"
+  },
+  {
+   "id": 10,
+   "side": 0,
+   "color": "GE",
+   "slot": 0,
+   "name": "KM GE-0",
+   "ships": [
+    "Scheer",
+    "Tirpitz"
+   ],
+   "leader": "",
+   "speed": 2,
+   "trajectory": {
+    "segments": [],
+    "station_q": 17,
+    "station_r": -8,
     "station_contact": false,
     "station_port": ""
    }
@@ -440,9 +420,7 @@
  "battle_setup": null,
  "ship_pool": null,
  "info_triggers": [],
- "import_warnings": [
-  "Tan-2: la rotta attraversa il lato negato (13, -6)-(13, -7) (piazzamento impreciso nel .vsav)"
- ],
+ "import_warnings": [],
  "briefing": {
   "title": "Gatto e Topo – marzo 1942",
   "initiative": "Germania.",
@@ -451,5 +429,62 @@
   "victory": "Quando termina lo scenario, calcolate i Punti Vittoria (VP) di\nciascun giocatore. Il giocatore che ha più VP vince. In caso di Forza U-Boat\nparità, il tedesco vince se il Tirpitz è in\nporto (Completato), e quel porto non è Kiel",
   "historical": "Il Tirpitz uscì da Trondheim per intercettare il convoglio PQ-12 ma non riuscì ad ingaggiarlo. Le forze di Tovey non riuscirono a\n localizzare il Tirpitz, nonostante si fossero avvicinate molto. Preoccupato che gli incursori tedeschi potessero tentare di uscire\n nell’Atlantico, trattenne le sue forze. Nel suo ritorno a Narvik, comunque, il Tirpitz venne attaccato da aerei lanciati dalla Victorious.\n Non ottennero colpi, ma questo allarmò Hitler così tanto che si pentì di aver annullato la produzione di portaerei tedesche."
  },
- "initiative_label": "KRIEGSMARINE"
+ "initiative_label": "KRIEGSMARINE",
+ "setup_notes": [
+  "Comandanti di parte: Raeder, Pound (pp.34 e 33).",
+  "Rotta St. John's-Clyde/Liverpool (pp.31-32): il fascicolo la disegna a cavallo di due pagine e la piega nasconde due esagoni, fra (8,1) e (11,-1). Qui sono (9,0) e (10,-1): una scelta dichiarata, non una lettura.",
+  "LACUNA DICHIARATA DEL FASCICOLO: la rotta St. John's-Clyde/Liverpool e' scritta '9 segments' (p.31), ma i due porti distano nove esagoni e le pedine disegnate li occupano tutti e due: sono dieci segmenti. Qui sono dieci, come nel disegno.",
+  "Le pedine 'any' del fascicolo (p.33: un CA con Tovey; un CA e due CL nel Gruppo B) sono una nave qualunque di quel tipo, a scelta del giocatore: qui restano quelle del modulo VASSAL."
+ ],
+ "commanders": [
+  "Raeder",
+  "Pound"
+ ],
+ "stealth_forces": [
+  {
+   "side": 1,
+   "kind": 0,
+   "q": 15,
+   "r": -6,
+   "note": "Mine britanniche in (15,-6), lette sull'illustrazione di p.32"
+  },
+  {
+   "side": 0,
+   "kind": 2,
+   "box": true,
+   "q": -9999,
+   "r": -9999,
+   "note": "Forza U-Boat nella Casella U-Boat (p.32). In alternativa puo' partire in un esagono con un segmento britannico, che riceve un segnalino Informazioni, purche' senza porto o base aerea britannici: quella scelta non e' ancora offerta."
+  }
+ ],
+ "air_base_markers": [
+  {
+   "side": 0,
+   "q": 17,
+   "r": -8,
+   "note": "Base Aerea tedesca: 'Trondheim or Narvik, German player chooses' (p.32). Parte a Trondheim; la vista chiede la scelta all'inizio."
+  }
+ ],
+ "setup_options": [
+  {
+   "kind": "air_base",
+   "side": 0,
+   "label": "Base Aerea tedesca",
+   "hexes": [
+    [
+     17,
+     -8
+    ],
+    [
+     17,
+     -9
+    ]
+   ],
+   "names": [
+    "Trondheim",
+    "Narvik"
+   ],
+   "page": "p.32"
+  }
+ ]
 }
