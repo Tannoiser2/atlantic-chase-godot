@@ -112,8 +112,11 @@ GERMAN_WEST = {"FR": KM, "NO": KM}   # "All French and Norwegian ports are
 #   convoy_dispersal      i Convogli possono disperdersi?
 #   completion_mandatory  "se una TF puo' Completare, DEVE farlo"
 SCENARIO_RULES = {
+    # p.8: "When TWO Convoys have Completed" - qui il limite e' due, non i tre
+    # delle altre Operazioni.
     "Op2 First Test":       {"convoy_dispersal": True,
-                             "completion_mandatory": True},
+                             "completion_mandatory": True,
+                             "convoy_limit": 2},
     "Op4 Berlin":           {"convoy_dispersal": True,
                              "completion_mandatory": True},
     "Op5 Rheinubung":       {"completion_mandatory": True},
@@ -625,6 +628,74 @@ TABLES["Op9 Actic Calamity"] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Quando finisce lo scenario: riquadro "SCENARIO ENDS" di ogni Operazione,
+# letto sulla pagina renderizzata di AC_TwoPlayer_Book_EN.pdf (il numero e'
+# quello della pagina del PDF). Stessa forma dei solitari: `any` e' un elenco
+# di alternative, ognuna con le condizioni che devono valere TUTTE.
+#
+# Sette Operazioni su nove dicono la stessa frase. Le restrizioni che la
+# seguono ("When three Convoys have Completed, the Germans are only allowed
+# to...") non sono una fine: stanno in SCENARIO_RULES e le applica `Endgame`.
+_GERMANS_GONE_TEXT = ("This scenario ends when the Germans no longer have a "
+                      "Task Force in play (all sunk or Completed).")
+
+
+def _germans_gone(page):
+    return {
+        "_source": "AC_TwoPlayer_Book_EN.pdf p.%d, riquadro 'SCENARIO ENDS', "
+                   "letto sulla pagina renderizzata" % page,
+        "_text": _GERMANS_GONE_TEXT,
+        "any": [{
+            "reason": "La Kriegsmarine non ha piu' Task Force in gioco: "
+                      "tutte affondate o Completate (p.%d)." % page,
+            "all": [{"kind": "no_task_forces", "side": "KRIEGSMARINE"}],
+        }],
+    }
+
+
+END_CONDITIONS = {
+    "Op2 First Test": _germans_gone(8),
+    "Op4 Berlin": _germans_gone(16),
+    "Op5 Rheinubung": _germans_gone(20),
+    "Op6 New Friends": _germans_gone(24),
+    "Op7 Non Compos Mentis": _germans_gone(28),
+    "Op8 Cat and Mouse": _germans_gone(32),
+    "Op9 Actic Calamity": _germans_gone(36),
+    "Op3 Norway": {
+        "_source": "AC_TwoPlayer_Book_EN.pdf p.12, riquadro 'SCENARIO ENDS', "
+                   "letto sulla pagina renderizzata",
+        "_text": "The scenario ends when a third British Convoy performs a "
+                 "successful Completion action, or when the Germans perform "
+                 "three successful Completion actions in Norway. It also ends "
+                 "when the Germans no longer have a Task Force in play (all "
+                 "ships are sunk or Completed).",
+        "_ports": "I porti norvegesi della Mappa Operazionale sono i tre col "
+                  "campo nation = NO in core/data/map_graph.json.",
+        "any": [
+            {"reason": "Un terzo Convoglio britannico ha Completato (p.12).",
+             "all": [{"kind": "convoys_completed_by", "side": "ROYAL_NAVY",
+                      "value": 3}]},
+            {"reason": "La Kriegsmarine ha Completato tre volte in Norvegia "
+                       "(p.12).",
+             "all": [{"kind": "completions_at_ports", "side": "KRIEGSMARINE",
+                      "ports": ["Narvik", "Trondheim", "Bergen"],
+                      "value": 3}]},
+            {"reason": "La Kriegsmarine non ha piu' Task Force in gioco: "
+                       "tutte affondate o Completate (p.12).",
+             "all": [{"kind": "no_task_forces", "side": "KRIEGSMARINE"}]},
+        ],
+    },
+    # Op1 Homecoming (p.5) NON e' qui, di proposito: finisce quando il Bremen
+    # e' catturato con un Ingaggio, o Completa a Kiel, Wilhelmshaven o
+    # Murmansk (dove puo' essere confiscato), o quando il britannico provoca
+    # la guerra in un porto tedesco. Cattura, confisca e Provocazione sono
+    # regole speciali che il motore non ha: scrivere solo la parte facile
+    # farebbe finire lo scenario in un caso su quattro. Resta un buco
+    # dichiarato.
+}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     written = 0
@@ -637,6 +708,8 @@ def main():
         if name in SCENARIO_RULES:
             doc["rules"] = SCENARIO_RULES[name]
         doc.update(d)
+        if name in END_CONDITIONS:
+            doc["end_conditions"] = END_CONDITIONS[name]
         path = os.path.join(OUT, name + ".json")
         json.dump(doc, open(path, "w"), indent=1, ensure_ascii=False)
         n = len(doc.get("awards", []))

@@ -184,12 +184,14 @@ static func recon(state: GameState, graph: MapGraph, port_control: Dictionary,
 		if not tf.trajectory.occupies(h):
 			continue
 		if tf.trajectory.is_station():
-			# Il modello tiene le Informazioni sui SEGMENTI: una Stazione non ha
-			# dove portarle. Non si inventa un posto, si dichiara.
-			out["declared_gap"] = true
+			# RB p.21: "Una Stazione non ne puo' avere assegnati". Qui c'era
+			# scritto LACUNA DICHIARATA, come se al modello mancasse un posto
+			# dove metterle: invece e' la regola. La frase di p.41 - "ogni Task
+			# Force nemica che ha una Stazione o segmento nell'esagono" - dice
+			# dove si guarda, non che una Stazione riceva il segnalino.
 			(out["log"] as Array[String]).append(
-				("LACUNA DICHIARATA: %s e' una Stazione, e il modello non sa "
-					+ "ancora assegnare Informazioni a una Stazione.") % tf.display_name())
+				("%s e' una Stazione: un segnalino Informazioni non si assegna "
+					+ "mai a una Stazione (RB p.21).") % tf.display_name())
 			continue
 		var i := tf.trajectory.index_of_hex(h)
 		if i >= 0 and tf.trajectory.set_info(i, true):

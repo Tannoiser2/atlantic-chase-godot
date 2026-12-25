@@ -253,11 +253,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 2,
-    "station_r": 1,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Clyde"
+   },
+   "setup_note": "Parte nella Casella Porto di Clyde (Op2 p.8: 'Clyde/Liverpool Forbes 2 BB CA'; Op4 p.16: 'Clyde/Liverpool BB' (Malaya); Op6 p.24: 'Clyde/Liverpool Convoy'). L'importazione l'aveva lasciata in [2, 1], fuori dalla mappa."
   }
  ],
  "battle_setup": null,

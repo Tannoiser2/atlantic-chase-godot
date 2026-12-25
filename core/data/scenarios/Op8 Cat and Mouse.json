@@ -78,11 +78,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 3,
-    "station_r": 3,
+    "station_q": 14,
+    "station_r": 2,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Gibilterra"
+   },
+   "setup_note": "Parte nella Casella Porto di Gibilterra (Op7 p.28: 'Gibraltar Somerville, BB, BC, CA, 2 CL'). L'importazione l'aveva lasciata in [3, 3], fuori dalla mappa."
   },
   {
    "id": 4,
@@ -119,11 +120,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 6,
-    "station_r": 8,
+    "station_q": 15,
+    "station_r": -2,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Brest"
+   },
+   "setup_note": "Parte nella Casella Porto di Brest (Op4 p.16: 'Brest CA' (Hipper); Op6 p.24: 'Brest CA' (Prinz Eugen); Op7 p.28: 'Brest 2 BC, CA'). L'importazione l'aveva lasciata in [6, 8], fuori dalla mappa."
   },
   {
    "id": 6,

@@ -250,5 +250,20 @@
  "notes": [
   "Il convoglio vale in base al porto in cui arriva: 3 a Murmansk o Archangel (i convogli artici, quelli che contano), 2 altrove; un punto in meno se e' disperso.",
   "L'affondamento del Tirpitz vale 7 punti, quanto due convogli artici e mezzo: e' lo scenario in cui la sua sola esistenza vale piu' di quel che fa."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.24, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
+  "any": [
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.24).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

@@ -35,11 +35,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 2,
-    "station_r": 2,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Clyde"
+   },
+   "setup_note": "Parte nella Casella Porto di Clyde (Op3 p.12: cilindro 'BC' (Renown) sulla casella Clyde/Liverpool). L'importazione l'aveva lasciata in [2, 2], fuori dalla mappa."
   },
   {
    "id": 2,
@@ -100,11 +101,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 4,
-    "station_r": 7,
+    "station_q": 17,
+    "station_r": -5,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Wilhelmshaven"
+   },
+   "setup_note": "Parte nella Casella Porto di Wilhelmshaven (Op3 p.12: 'Wilhelmshaven 2 BC DD'). L'importazione l'aveva lasciata in [4, 7], fuori dalla mappa."
   },
   {
    "id": 5,
@@ -122,11 +124,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 4,
-    "station_r": 8,
+    "station_q": 18,
+    "station_r": -6,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Kiel"
+   },
+   "setup_note": "Parte nella Casella Porto di Kiel (Op3 p.12: 'Kiel 3 CL Convoy'). L'importazione l'aveva lasciata in [4, 8], fuori dalla mappa."
   },
   {
    "id": 6,
@@ -142,11 +145,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 5,
-    "station_r": 7,
+    "station_q": 18,
+    "station_r": -6,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Kiel"
+   },
+   "setup_note": "Parte nella Casella Porto di Kiel (Op3 p.12: 'Kiel CA Convoy'). L'importazione l'aveva lasciata in [5, 7], fuori dalla mappa."
   },
   {
    "id": 7,

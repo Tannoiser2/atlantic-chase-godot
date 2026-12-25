@@ -106,11 +106,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 6,
-    "station_r": 8,
+    "station_q": 15,
+    "station_r": -2,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Brest"
+   },
+   "setup_note": "Parte nella Casella Porto di Brest (Op4 p.16: 'Brest CA' (Hipper); Op6 p.24: 'Brest CA' (Prinz Eugen); Op7 p.28: 'Brest 2 BC, CA'). L'importazione l'aveva lasciata in [6, 8], fuori dalla mappa."
   },
   {
    "id": 5,
@@ -144,11 +145,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 4,
-    "station_r": 1,
+    "station_q": 22,
+    "station_r": -13,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Archangel"
+   },
+   "setup_note": "Parte nella Casella Porto di Archangel (Op6 p.24: 'Archangel CA' (London)). L'importazione l'aveva lasciata in [4, 1], fuori dalla mappa."
   },
   {
    "id": 7,
@@ -202,11 +204,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 2,
-    "station_r": 1,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Clyde"
+   },
+   "setup_note": "Parte nella Casella Porto di Clyde (Op2 p.8: 'Clyde/Liverpool Forbes 2 BB CA'; Op4 p.16: 'Clyde/Liverpool BB' (Malaya); Op6 p.24: 'Clyde/Liverpool Convoy'). L'importazione l'aveva lasciata in [2, 1], fuori dalla mappa."
   },
   {
    "id": 9,

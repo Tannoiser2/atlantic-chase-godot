@@ -28,11 +28,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 3,
-    "station_r": 2,
+    "station_q": 11,
+    "station_r": 5,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Africa"
+   },
+   "setup_note": "Parte nella Casella Porto di Africa (Op2 p.8: 'Africa Convoy'). L'importazione l'aveva lasciata in [3, 2], fuori dalla mappa."
   },
   {
    "id": 2,
@@ -88,11 +89,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 7,
-    "station_r": 8,
+    "station_q": 6,
+    "station_r": 7,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "South America"
+   },
+   "setup_note": "Parte nella Casella Porto di South America (Op2 p.8: 'South America PB' (Graf Spee); Op4 p.16: 'South America PB' (Scheer)). L'importazione l'aveva lasciata in [7, 8], fuori dalla mappa."
   },
   {
    "id": 5,
@@ -146,11 +148,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 3,
-    "station_r": 0,
+    "station_q": 16,
+    "station_r": -3,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Portsmouth"
+   },
+   "setup_note": "Parte nella Casella Porto di Portsmouth (Op2 p.8: 'Portsmouth BC' (Hood)). L'importazione l'aveva lasciata in [3, 0], fuori dalla mappa."
   },
   {
    "id": 8,
@@ -188,11 +191,12 @@
    "speed": 2,
    "trajectory": {
     "segments": [],
-    "station_q": 2,
-    "station_r": 1,
+    "station_q": 15,
+    "station_r": -4,
     "station_contact": false,
-    "station_port": ""
-   }
+    "station_port": "Clyde"
+   },
+   "setup_note": "Parte nella Casella Porto di Clyde (Op2 p.8: 'Clyde/Liverpool Forbes 2 BB CA'; Op4 p.16: 'Clyde/Liverpool BB' (Malaya); Op6 p.24: 'Clyde/Liverpool Convoy'). L'importazione l'aveva lasciata in [2, 1], fuori dalla mappa."
   },
   {
    "id": 10,

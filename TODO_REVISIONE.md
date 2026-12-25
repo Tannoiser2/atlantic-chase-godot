@@ -10,6 +10,52 @@ Questo e' il backlog autorevole. `STATO.md` contiene anche una lunga cronologia:
 utile per capire le decisioni, ma le sue vecchie sezioni "Cosa manca" non devono
 riaprire lavori gia' chiusi.
 
+## Quarta passata (2026-12): la fine degli operativi
+
+FATTO:
+
+- **Fine stampata di Op2-Op9** (fascicolo due giocatori pp.8, 12, 16, 20, 24,
+  28, 32, 36) in `end_conditions`; Op3 ha tre alternative, con il tipo nuovo
+  `completions_at_ports`. `DuelRunner` e la vista chiudono li'.
+- **Clausola dei tre Convogli** (due in Op2): alla parte limitata la vista
+  rifiuta le azioni vietate e, se una sua TF puo' Completare, impone il
+  Completamento; il computer rispetta lo stesso limite.
+- **Caselle Porto**: 19 Task Force di Op2-Op8 erano in esagoni fuori grafo
+  (il margine della mappa dove VASSAL disegna le caselle). Ferme per sempre e
+  mai fuori gioco: per questo le partite non finivano. `tools/fix_port_boxes.py`
+  le riporta nella Casella letta dal diagramma di schieramento; `--check` le
+  sorveglia.
+- **Ricognizione Furtiva su una Stazione**: non era una lacuna, e' la regola
+  (RB p.21: una Stazione non riceve mai Informazioni).
+- **Avversario computer**: prima di farlo giocare il giocatore sceglie se,
+  da Inattivo, tenta sempre di Sottrarre o rinuncia per le Manovre Evasive.
+  E' una scelta sola per tutto il turno del computer: la regola la concede
+  caso per caso. Le Battaglie aperte dal computer si risolvono da sole.
+
+BUCHI DICHIARATI:
+
+- **Op8 Cat and Mouse: lo schieramento nei dati NON e' quello del fascicolo
+  stampato (2020, pp.32-34).** I dati vengono dal salvataggio VASSAL v2.1 e
+  hanno Scharnhorst, Gneisenau e Prinz Eugen a Brest, Tuscaloosa e Wichita a
+  New York, Somerville con una TF a Gibilterra, un Convoglio da New York di 12
+  segmenti. Il fascicolo ha: Tirpitz e Scheer a Trondheim; Hipper (A, Kiel),
+  forza U-Boat (B) e Prinz Eugen (C, Trondheim) come Rinforzi; Tovey a Scapa
+  Flow con BB, CV, 5 CA; BB, BC, CA a Hvalfiord; Washington e Wichita a New
+  York; un CA danneggiato a Murmansk; Rinforzi A (BB, Clyde/Liverpool) e B (BB,
+  CA, 2 CL, Gibilterra); Convogli Hvalfiord-Murmansk 10, Clyde/Liverpool-
+  Gibilterra 10, St. John's-Clyde/Liverpool 9; Raeder e Pound; Riserva di
+  Scorta. Non si sa quale delle due fonti il progetto voglia seguire (il modulo
+  puo' riflettere una ristampa): lo decide Stefano, e fino ad allora non si
+  ritrascrive. Lo scenario si gioca e chiude, ma su forze sbagliate rispetto
+  alla carta.
+- **Gli altri otto schieramenti operativi** sono stati confrontati col
+  fascicolo solo per le Caselle Porto, non nave per nave.
+- **Op1**: fine dello scenario non trascritta (Bremen, confisca, Provocazione).
+- Linea Artica: i due esagoni dubbi (10,-4) e (21,-14) aspettano un occhio
+  sulla mappa di carta.
+- Attacco Aereo a due esagoni non in linea; bot solitario senza Comandanti;
+  Forbes e Marschall; Somerville dal lato Bersaglio; partita in rete.
+
 ## Quello che restava (2026-11, terza passata)
 
 **Fatto:**

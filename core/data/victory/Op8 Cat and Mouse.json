@@ -207,5 +207,20 @@
  "notes": [
   "Unico scenario in cui un semplice COLPO su una nave da' punti: 1 al britannico per ogni Colpo sul Tirpitz, prima ancora di danneggiarlo. Le altre navi tedesche hanno 0 in quella colonna.",
   "La clausola di parita' e' la piu' severa delle nove: al tedesco non basta portare a casa il Tirpitz in un porto avanzato, deve anche aver colpito almeno una volta un convoglio. Sopravvivere non basta."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.32, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
+  "any": [
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.32).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

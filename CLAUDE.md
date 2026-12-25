@@ -64,7 +64,7 @@ Percorre una Battaglia avanzata intera, salva un PNG per fase e stampa accanto
 a ogni scatto lo stato del motore. Non giudica: serve a mettere l'immagine e lo
 stato uno accanto all'altro. Cinque difetti visivi sono usciti cosi'.
 
-Baseline corrente: **4344 verifiche, 24 suite** (era 2570 su 17 prima della
+Baseline corrente: **4659 verifiche, 24 suite** (era 4344 prima delle condizioni di fine degli operativi, 2570 su 17 prima della
 suite `test_replay.gd`, 3881 su 21 prima di `test_common_modifiers.gd`, 4088 su
 22 prima di `test_map_zones.gd` e `test_duel.gd`). Il totale non puo' scendere senza una rimozione
 intenzionale di test spiegata nel commit.
@@ -85,10 +85,22 @@ godot --headless --path . --script res://tools/replay_duel.gd
 
 Gioca da soli i nove scenari operativi con `DuelRunner`, una policy per parte.
 Non dice chi vince: dice se lo scenario regge una partita. Le condizioni di
-fine dei nove operativi sono stampate a parole e NON sono ancora un dato:
-il ciclo si ferma per ragioni sue (una parte svuotata, partita ferma, limite) e
-le chiama cosi'. `DuelRunner` e' anche l'avversario computer della vista
-(`GameState.computer_side`): e' policy, non una tabella del fascicolo.
+fine di otto operativi (Op2-Op9) sono un dato (`end_conditions` in
+`core/data/victory/`, scritte da `tools/write_victory.py` con la pagina) e il
+ciclo si ferma li'. Op1 resta fuori di proposito: cattura del Bremen, confisca
+e Provocazione non sono ancora nel motore. `DuelRunner` e' anche l'avversario
+computer della vista (`GameState.computer_side`): e' policy, non una tabella
+del fascicolo.
+
+```bash
+python3 tools/fix_port_boxes.py --check
+```
+
+Controlla che nessuna Task Force degli operativi parta in un esagono fuori dal
+grafo: l'importazione VASSAL lasciava nel margine della mappa quelle che il
+fascicolo schiera in una Casella Porto, e una forza cosi' non si muove e non
+esce mai dal gioco. Lo schieramento di **Op8 non corrisponde al fascicolo
+stampato (pp.32-34)** e non e' stato ritrascritto: vedi `TODO_REVISIONE.md`.
 
 Linea Artica e Zona U-Boat stanno in `core/data/map_zones.json`, lette dalla
 mappa stampata; due esagoni dubbi sono tenuti fuori e scritti come dubbi.

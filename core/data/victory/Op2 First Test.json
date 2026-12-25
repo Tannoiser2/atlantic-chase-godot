@@ -8,7 +8,8 @@
  },
  "rules": {
   "convoy_dispersal": true,
-  "completion_mandatory": true
+  "completion_mandatory": true,
+  "convoy_limit": 2
  },
  "awards": [
   {
@@ -200,5 +201,20 @@
   "'Altra nave tedesca' e' la riga complementare a quella degli incrociatori da battaglia: vale per tutto TRANNE i BC, che hanno gia' la loro riga da 2/4.",
   "Il BC francese affondato vale 2 al tedesco, ma danneggiato vale ZERO: la tabella scrive esplicitamente (0), non e' una casella vuota.",
   "La Zona di Sicurezza USA e' una regola OPZIONALE, che i giocatori adottano di comune accordo; ed e' un premio che si ripete. Il motore non la assegna da solo: resta nell'elenco da spuntare a mano."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.8, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
+  "any": [
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.8).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

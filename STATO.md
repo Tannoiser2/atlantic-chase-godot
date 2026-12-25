@@ -1,7 +1,13 @@
 # Stato del lavoro
 
 Riferimento: `PIANO_GODOT.md` nella cartella superiore.
-Tutti i test passano: **4088 verifiche, 22 suite, headless.**
+Tutti i test passano: **4659 verifiche, 24 suite, headless.**
+
+**Quarta passata, 2026-12**: fine stampata di Op2-Op9 come dato, clausola
+"tre Convogli Completati" con l'obbligo di Completare, 19 Task Force riportate
+nelle Caselle Porto, Ricognizione su Stazione (regola, non lacuna), scelta del
+giocatore fra Sottrarre e Manovre Evasive nel turno del computer. Dettaglio in
+testa a `TODO_REVISIONE.md`.
 
 **Terza passata, 2026-11**: Linea Artica e Zona U-Boat come dato di mappa e
 nelle sei regole che le usano; forze Furtive e Basi Aeree sulla mappa; Prien;

@@ -33,6 +33,11 @@ extends SoloRunner
 ## prima che una Task Force possa Completare.
 const QUIET_TURNS := 16
 
+## Che cosa fa l'Inattivo quando puo' Sottrarre l'Iniziativa: tentare (falso)
+## o rinunciare per le Manovre Evasive (vero). Nella vista lo decide il
+## giocatore, prima di far giocare il computer.
+var inactive_declines_steal := false
+
 ## Perche' il ciclo si e' fermato, in una parola: "vuota", "ferma", "limite".
 var stop_kind: String = ""
 
@@ -83,11 +88,15 @@ func _act_as(side: int) -> void:
 func play_turns_for(side: int, max_actions: int = 12) -> Array[String]:
 	var from := transcript.size()
 	var done := 0
-	while state.initiative == side and done < max_actions:
+	while state.initiative == side and done < max_actions \
+			and not state.solo_ended:
 		done += 1
 		var rolls := state.rng.log.size()
 		var signature := _progress_signature()
 		_act_as(side)
+		if SoloAI.enforce_scenario_end(state):
+			_line("FINE SCENARIO: %s" % state.solo_end_reason)
+			break
 		if state.rng.log.size() == rolls and signature == _progress_signature():
 			break
 	var out: Array[String] = []
@@ -120,6 +129,12 @@ func run(max_turns: int = MAX_TURNS) -> Dictionary:
 		else:
 			_no_progress_turns = 0
 			_last_progress_signature = board
+		# La fine STAMPATA, dove il fascicolo e' trascritto: viene prima delle
+		# ragioni dell'harness, ed e' l'unica che sia una regola.
+		if SoloAI.enforce_scenario_end(state) or state.solo_ended:
+			stop_kind = "fine"
+			stopped_reason = state.solo_end_reason
+			break
 		for side in [TaskForce.Side.KRIEGSMARINE, TaskForce.Side.ROYAL_NAVY]:
 			if state.forces_of(side).is_empty() and stop_kind == "":
 				stop_kind = "vuota"
@@ -140,7 +155,10 @@ func run(max_turns: int = MAX_TURNS) -> Dictionary:
 		stop_kind = "limite"
 		stopped_reason = "raggiunto il limite di %d turni" % max_turns
 	_line("")
-	_line("FERMATO (ragione dell'harness, non una regola): %s" % stopped_reason)
+	if stop_kind == "fine":
+		_line("FINE SCENARIO (condizione stampata): %s" % stopped_reason)
+	else:
+		_line("FERMATO (ragione dell'harness, non una regola): %s" % stopped_reason)
 	_line("Turni: %d; Battaglie: %d; Completamenti: %d." % [turns, battles, completions])
 	_line("VP: Kriegsmarine %s, Royal Navy %s." % [
 		state.vp_text(TaskForce.Side.KRIEGSMARINE),
@@ -155,6 +173,17 @@ func run(max_turns: int = MAX_TURNS) -> Dictionary:
 ## scelta giusta, e una policy che rinunciasse non metterebbe mai alla prova il
 ## passaggio dell'Iniziativa.
 func _inactive_steals(reason: String) -> bool:
+	if inactive_declines_steal:
+		# L'altra scelta dell'Inattivo: rinunciare e prendere Manovre Evasive.
+		var keeper: TaskForce = null
+		for tf in state.forces_of(1 - state.initiative):
+			if not tf.evasive:
+				keeper = tf
+				break
+		var d := Initiative.decline_steal_for_evasive(state, keeper)
+		for line_v: Variant in d["log"]:
+			_line("   %s: %s" % [reason, String(line_v)])
+		return false
 	var r := Initiative.steal(state, null)
 	for line_v: Variant in r["log"]:
 		_line("   %s: %s" % [reason, String(line_v)])
@@ -237,6 +266,12 @@ func _run_player_step(step: String) -> bool:
 		return false
 	if step == "norway" or step == "reinforce":
 		return false          # procedure dei solitari, qui non hanno tabelle
+	# La clausola di fine partita (`Endgame`): alla parte limitata restano
+	# Attacco Aereo, Completamento, Passare e Traiettoria.
+	if scenario != null and Endgame.restricted(state, scenario.rules()) \
+			and player_side == Endgame.restricted_side(scenario.rules()) \
+			and step == "attack":
+		return false
 	return super(step)
 
 
@@ -255,3 +290,16 @@ func _player_goal(tf: TaskForce) -> Vector2i:
 			best_d = d
 			best = h
 	return best if best != Vector2i.MAX else super(tf)
+
+
+## Lo Scorrere del Tempo toglie i segmenti piu' LONTANI dall'obiettivo.
+##
+## Nel solitario chi Passa non dice dove sta andando, e si toglie dal capo
+## predefinito. Fra due giocatori questo disfaceva il turno prima: la Task
+## Force allungava di cinque segmenti verso Brest, poi Passare glieli toglieva
+## dallo stesso capo, e dopo trecento turni era ancora al punto di partenza
+## (visto in Op4). Una rotta si consuma da dietro.
+func _player_time_lapse(tf: TaskForce, goal: Vector2i = Vector2i.MAX) -> void:
+	if goal == Vector2i.MAX and tf != null:
+		goal = _player_goal(tf)
+	super(tf, goal)

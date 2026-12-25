@@ -241,5 +241,20 @@
   "'La TF dell'Hipper ha eseguito un'azione Traiettoria' vale 1 punto al britannico: e' il premio per aver costretto l'Hipper a muoversi invece di restare in agguato. Il motore non tiene un registro di quali TF hanno eseguito quali azioni, quindi resta da spuntare.",
   "Mezzo punto per l'incrociatore britannico affondato: il conteggio dei VP e' in virgola mobile apposta.",
   "Pool Scorte: il britannico puo' cambiare il risultato della Tabella delle Scorte assegnando 1 VP al tedesco."
- ]
+ ],
+ "end_conditions": {
+  "_source": "AC_TwoPlayer_Book_EN.pdf p.16, riquadro 'SCENARIO ENDS', letto sulla pagina renderizzata",
+  "_text": "This scenario ends when the Germans no longer have a Task Force in play (all sunk or Completed).",
+  "any": [
+   {
+    "reason": "La Kriegsmarine non ha piu' Task Force in gioco: tutte affondate o Completate (p.16).",
+    "all": [
+     {
+      "kind": "no_task_forces",
+      "side": "KRIEGSMARINE"
+     }
+    ]
+   }
+  ]
+ }
 }

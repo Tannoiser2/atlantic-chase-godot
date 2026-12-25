@@ -4325,6 +4325,19 @@ func _action_unavailable_reason(key: String) -> String:
 		else {}, selected_tf.side, key)
 	if late != "":
 		return late
+	# "If a German TF can perform Completion, it must do so": la seconda meta'
+	# della clausola. Prima la si leggeva nell'avviso e basta - il tedesco
+	# poteva continuare a tracciare rotte con una Task Force ferma nel porto.
+	if key != "COMPLETION" and scenario != null:
+		var forced := Endgame.must_complete(state, scenario.rules(), graph,
+			_port_control())
+		if not forced.is_empty() \
+				and selected_tf.side == Endgame.restricted_side(scenario.rules()):
+			var names: Array[String] = []
+			for tf in forced:
+				names.append(tf.display_name())
+			return ("una Task Force che puo' Completare deve farlo: "
+				+ "dichiara Completamento con %s" % ", ".join(names))
 	if key == "SIGNAL" and SignalAction.candidates(state, selected_tf.side).is_empty():
 		return ("nessuna Traiettoria avversaria ha un segnalino Informazioni; "
 			+ "Segnalazione sostituisce quel segnalino con la Stazione bersaglio")
@@ -4935,7 +4948,8 @@ func _refresh() -> void:
 	if state == null:
 		return
 	if SoloAI.enforce_scenario_end(state):
-		_msg("Solitario BL2 - FINE SCENARIO: %s" % state.solo_end_reason)
+		_msg("FINE SCENARIO: %s Apri Punteggio per il conto finale."
+			% state.solo_end_reason)
 	_refresh_action_bar()
 	_refresh_tf_panel()
 	_refresh_now()
@@ -5718,6 +5732,8 @@ func _score_chip() -> String:
 ##   - non e' un avversario del fascicolo: gli scenari a due giocatori non ne
 ##     hanno uno stampato. E' una policy semplice, che porta a casa i Convogli,
 ##     attacca quando conviene e altrimenti naviga verso l'obiettivo;
+##   - quando il giocatore e' Inattivo, la scelta fra Sottrarre e Manovre
+##     Evasive si fa una volta per tutto il turno del computer;
 ##   - le Battaglie che il computer apre nel SUO turno si risolvono da sole,
 ##     per tutte e due le parti, con le scelte del solitario (`SoloBattle`).
 ##     Quelle che apre il giocatore passano dalla Mappa di Battaglia come sempre.
@@ -5725,8 +5741,20 @@ func _run_computer_turns() -> void:
 	if state.computer_side < 0 or state.initiative != state.computer_side \
 			or _status_choice_active or _battle_view != null:
 		return
+	# Nel turno del computer il giocatore e' l'Inattivo, e ogni volta che puo'
+	# Sottrarre l'Iniziativa la scelta e' sua. Il turno del computer gira
+	# tutto insieme, quindi la si chiede prima, una volta: e' meno di cio' che
+	# concede la regola (che lascia decidere caso per caso), ma e' una scelta
+	# del giocatore e non piu' un automatismo.
+	var stance: int = await Choice.ask(self, "Turno del computer",
+		"Quando in questo turno potrai Sottrarre l'Iniziativa, che cosa fai?", [
+		{"label": "Tento sempre di Sottrarre", "detail": "2d6 + Conto; con 9 "
+			+ "o piu' l'Iniziativa passa a te"},
+		{"label": "Rinuncio: Manovre Evasive", "detail": "il Conto non sale e "
+			+ "una tua Task Force riceve il segnalino"}], false)
 	var runner := DuelRunner.new()
 	runner.attach(state, graph, engine, scenario, victory, vp_tracker)
+	runner.inactive_declines_steal = stance == 1
 	var lines := runner.play_turns_for(state.computer_side)
 	_msg("--- Turno del computer (%s) ---"
 		% Initiative.side_name(state.computer_side))

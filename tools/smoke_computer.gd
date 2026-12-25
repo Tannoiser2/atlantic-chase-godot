@@ -61,7 +61,24 @@ func _process(_delta: float) -> bool:
 					_messages_before = _root._messages.size()
 					(c as Button).pressed.emit()
 			_expect(found, "con il pulsante per farlo giocare")
+		36:
+			_expect(_root._status_choice_active,
+				"prima di giocare chiede al giocatore come reagire da Inattivo")
+			_expect(String(_root._status_choice_title.text) == "Turno del computer",
+				"con una domanda sua (%s)" % _root._status_choice_title.text)
+			_root._complete_status_choice(1)
 		45:
+			var kept_evasive := false
+			for line in _root._messages:
+				if String(line).contains("l'Inattivo rinuncia"):
+					kept_evasive = true
+			var tried := false
+			for line in _root._messages.slice(_messages_before):
+				if String(line).contains("Sottrarre l'Iniziativa:") \
+						and not String(line).contains("rinuncia"):
+					tried = true
+			_expect(not tried, "scelta la rinuncia, nessun tentativo di Sottrarre "
+				+ "parte da solo (rinunce viste: %s)" % kept_evasive)
 			_expect(_root._messages.size() > _messages_before + 1,
 				"il turno del computer scrive nel registro")
 			var said := false
